@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "case.schema.json",
+  "title": "Case",
+  "description": "Un caso/disputa que agrupa evidencias y análisis.",
+  "type": "object",
+  "required": ["id", "title", "status", "created_at"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "status": { "enum": ["draft", "collecting", "analyzing", "negotiating", "closed"] },
+    "parties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "role"],
+        "properties": {
+          "name": { "type": "string" },
+          "role": { "enum": ["claimant", "respondent", "witness", "other"] }
+        }
+      }
+    },
+    "evidence_ids": { "type": "array", "items": { "type": "string", "format": "uuid" } },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  }
+}

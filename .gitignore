@@ -1,0 +1,22 @@
+# Entorno
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Archivos subidos en local (se conserva la carpeta)
+infrastructure/storage/*
+!infrastructure/storage/.gitkeep
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store

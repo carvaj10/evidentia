@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "event.schema.json",
+  "title": "Event",
+  "description": "Mensaje en tiempo real que el backend envía al frontend por WebSocket.",
+  "type": "object",
+  "required": ["type", "case_id", "timestamp"],
+  "properties": {
+    "type": {
+      "enum": [
+        "evidence.uploaded",
+        "evidence.processed",
+        "evidence.failed",
+        "agent.started",
+        "agent.progress",
+        "agent.completed",
+        "report.ready"
+      ]
+    },
+    "case_id": { "type": "string", "format": "uuid" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "payload": { "type": "object", "additionalProperties": true }
+  }
+}

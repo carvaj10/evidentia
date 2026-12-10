@@ -1,0 +1,11 @@
+# Sustituye cada usuario por el GitHub real de su responsable.
+# Los PR que toquen una carpeta pedirán revisión automática a su dueño.
+
+/services/ai-engine/        @usuario-jose
+/services/document-engine/  @usuario-persona2
+/apps/backend/              @usuario-persona3
+/apps/frontend/             @usuario-persona4
+
+# Archivos compartidos: los revisa todo el equipo
+/packages/contracts/        @usuario-jose @usuario-persona2 @usuario-persona3 @usuario-persona4
+/docker-compose.yml         @usuario-jose @usuario-persona2 @usuario-persona3 @usuario-persona4

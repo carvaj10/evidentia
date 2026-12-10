@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence.schema.json",
+  "title": "Evidence",
+  "description": "Evidencia ya procesada por el document-engine (salida normalizada).",
+  "type": "object",
+  "required": ["id", "case_id", "type", "file_name", "status"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "case_id": { "type": "string", "format": "uuid" },
+    "type": { "enum": ["pdf", "image", "whatsapp", "document", "receipt"] },
+    "file_name": { "type": "string" },
+    "storage_path": { "type": "string" },
+    "sha256": { "type": "string", "description": "Hash del archivo original (integridad)." },
+    "status": { "enum": ["uploaded", "processing", "processed", "failed"] },
+    "extracted_text": { "type": "string" },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "author": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "pages": { "type": "integer" },
+        "language": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "facts": {
+      "type": "array",
+      "description": "Hechos atómicos extraídos (fechas, importes, mensajes…).",
+      "items": {
+        "type": "object",
+        "required": ["kind", "value"],
+        "properties": {
+          "kind": { "enum": ["date", "amount", "party", "message", "clause", "other"] },
+          "value": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "source_ref": { "type": "string", "description": "Página, línea o id de mensaje." }
+        }
+      }
+    }
+  }
+}
