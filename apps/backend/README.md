@@ -328,7 +328,9 @@ usuario no puede ver.
   aplica de inmediato.
 
 La guía para crear el cliente OAuth en Google Cloud y conectar el frontend está en
-[`docs/auth-google.md`](docs/auth-google.md). En local, sin cliente de Google todavía, puedes
+[`docs/auth-google.md`](docs/auth-google.md). Cómo consumir toda la API desde el frontend (tipos,
+cliente HTTP, errores, evidencias, análisis y tiempo real) está en
+[`docs/frontend/`](docs/frontend/README.md). En local, sin cliente de Google todavía, puedes
 poner `"DevSignIn": { "Enabled": true }` en el nodo `Identity` de tu `appsettings.Development.json`
 y enviar `{"credential": "dev:tu@correo.com"}`.
 
