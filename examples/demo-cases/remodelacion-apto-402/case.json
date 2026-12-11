@@ -1,0 +1,31 @@
+{
+  "title": "Incumplimiento de contrato de remodelacion - Apartamento 402",
+  "description": "Laura Gomez contrato a Carlos Mendez (Reformas Integrales S.A.S.) el 1 de marzo de 2025 para remodelar el Apartamento 402 por $12.000.000 COP con entrega el 31 de marzo de 2025. Tras pagar el anticipo de $6.000.000 COP, el contratista incumplio el plazo, exigio $2.500.000 COP adicionales sin aprobacion escrita y luego nego tanto la fecha de entrega como el valor del anticipo recibido.",
+  "evidences": [
+    {
+      "type": "pdf",
+      "content_type": "application/pdf",
+      "file": "../../contracts/contrato_remodelacion.pdf"
+    },
+    {
+      "type": "receipt",
+      "content_type": "image/png",
+      "file": "../../receipts/comprobante_anticipo.png"
+    },
+    {
+      "type": "whatsapp",
+      "content_type": "text/plain",
+      "file": "../../conversations/whatsapp_remodelacion.txt"
+    },
+    {
+      "type": "document",
+      "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "file": "../../contracts/carta_reclamacion.docx"
+    }
+  ],
+  "expected_contradictions": [
+    "Fecha de entrega: el contrato (Clausula Tercera, pag. 1) y WhatsApp (28/02/2025) fijan el 31 de marzo de 2025, pero el 05/04/2025 Carlos niega haber fijado fecha exacta.",
+    "Valor del anticipo: el comprobante TRF-20250301-88412 y el propio mensaje de Carlos del 01/03/2025 confirman $6.000.000 COP, pero el 05/04/2025 afirma haber recibido solo $4.000.000 COP.",
+    "Costos adicionales: el 25/03/2025 exige $2.500.000 COP extra, contradiciendo la Clausula Cuarta (pag. 2) que exige aprobacion escrita previa."
+  ]
+}
