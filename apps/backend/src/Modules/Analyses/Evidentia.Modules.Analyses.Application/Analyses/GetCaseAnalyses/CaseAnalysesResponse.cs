@@ -16,8 +16,8 @@ public sealed record AnalysisRunResponse(
     DateTime CreatedAt,
     DateTime UpdatedAt);
 
-// analysis.schema.json with the fields proposed in docs/cambios-fuera-del-backend/contratos.patch.
-// evidence_ids (obsolete there) is filled from the citations, for clients of the current contract.
+// Shape of packages/contracts/analysis.schema.json. evidence_ids (deprecated there in favor of the
+// citations) is still filled from the citations, for older clients.
 public sealed record AnalysisResponse(
     Guid Id,
     Guid CaseId,

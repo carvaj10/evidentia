@@ -5,7 +5,7 @@ using Evidentia.Modules.Evidences.PublicApi;
 
 namespace Evidentia.Modules.Analyses.Application.Abstractions.AiEngine;
 
-// The ai-engine (analysis-request.schema.json, proposed in docs/cambios-fuera-del-backend).
+// The ai-engine (packages/contracts/analysis-request.schema.json).
 // Failures come back as AnalysisRunErrors.Rejected (the engine refused the input: retrying won't
 // help) or AnalysisRunErrors.AiEngineUnavailable (after the client's own retries). The reports
 // still carry unchecked citations: CitationVerifier comes next.

@@ -14,8 +14,8 @@ using Polly;
 
 namespace Evidentia.Modules.Analyses.Infrastructure.AiEngine;
 
-// Typed client of the ai-engine (analysis-request.schema.json, proposed in
-// docs/cambios-fuera-del-backend). The resilience pipeline (AnalysesModule) already retried
+// Typed client of the ai-engine (packages/contracts/analysis-request.schema.json). The resilience
+// pipeline (AnalysesModule) already retried
 // transient errors, so whatever reaches this code is final for this step. Never logs the case's
 // description, the evidences' text or what the agents wrote: they may hold personal data.
 internal sealed partial class AiEngineClient(HttpClient httpClient, ILogger<AiEngineClient> logger) : IAiEngineClient

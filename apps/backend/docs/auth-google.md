@@ -186,6 +186,9 @@ Si se configura `Cross-Origin-Opener-Policy`, usa `same-origin-allow-popups`.
 
 ### 3.2 Un solo cliente HTTP
 
+La versión completa, con el texto de los errores y el resto de la API, está en
+[`frontend/02-cliente-http.md`](frontend/02-cliente-http.md).
+
 Toda llamada al backend pasa por esta función. Hace tres cosas:
 
 - envía la cookie;
@@ -208,7 +211,10 @@ export class ApiRequestError extends Error {
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method ?? "GET").toUpperCase();
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  // FormData sets its own multipart Content-Type (with the boundary): never override it.
+  if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   // CSRF guard: the backend rejects unsafe requests without it (400 Security.ClientHeaderRequired).
   if (UNSAFE_METHODS.includes(method)) headers.set("X-Evidentia-Client", "web");
 
