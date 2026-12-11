@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "analysis-request.schema.json",
+  "title": "AnalysisRequest",
+  "description": "Cuerpo que el backend envía al ai-engine. scope document: POST /agents/investigator/run con una sola evidencia; responde un Analysis. scope case: POST /workflows/case-analysis con la descripción y todas las evidencias procesadas; responde Analysis[], uno por agente. Cada afirmación cita su respaldo (analysis.schema.json#/$defs/citation) y el backend descarta las citas cuyo quote no aparezca en la página citada o en case.description. El backend asigna id, case_id, scope y evidence_id de cada Analysis: los que devuelva el motor se ignoran. Respuestas: 200; 400, 413 o 422 si la petición no se puede analizar (no se reintenta); 5xx si el fallo es temporal (se reintenta).",
+  "type": "object",
+  "required": ["scope", "case", "evidences"],
+  "properties": {
+    "scope": { "$ref": "analysis.schema.json#/properties/scope" },
+    "case": { "$ref": "case.schema.json" },
+    "evidences": {
+      "type": "array",
+      "description": "scope document: exactamente una. scope case: todas las procesadas del caso, la más antigua primero. Cada una con su texto por página en pages[].",
+      "items": { "$ref": "evidence.schema.json" }
+    }
+  }
+}

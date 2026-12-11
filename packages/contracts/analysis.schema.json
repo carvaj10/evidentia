@@ -8,6 +8,11 @@
   "properties": {
     "id": { "type": "string", "format": "uuid" },
     "case_id": { "type": "string", "format": "uuid" },
+    "scope": {
+      "enum": ["document", "case"],
+      "description": "document: análisis de una sola evidencia (evidence_id). case: cruza la descripción y todas las evidencias."
+    },
+    "evidence_id": { "type": "string", "format": "uuid", "description": "La evidencia analizada, cuando scope = document." },
     "agent": { "enum": ["investigator", "verifier", "contractual", "negotiator", "reporter", "auditor"] },
     "summary": { "type": "string" },
     "findings": {
@@ -19,7 +24,12 @@
           "title": { "type": "string" },
           "detail": { "type": "string" },
           "severity": { "enum": ["info", "low", "medium", "high"] },
-          "evidence_ids": { "type": "array", "items": { "type": "string", "format": "uuid" } }
+          "evidence_ids": {
+            "type": "array",
+            "description": "Obsoleto: usar citations, que además dice dónde está el respaldo.",
+            "items": { "type": "string", "format": "uuid" }
+          },
+          "citations": { "type": "array", "items": { "$ref": "#/$defs/citation" } }
         }
       }
     },
@@ -31,7 +41,12 @@
         "properties": {
           "statement_a": { "type": "string" },
           "statement_b": { "type": "string" },
-          "evidence_ids": { "type": "array", "items": { "type": "string", "format": "uuid" } },
+          "evidence_ids": {
+            "type": "array",
+            "description": "Obsoleto: usar citations.",
+            "items": { "type": "string", "format": "uuid" }
+          },
+          "citations": { "type": "array", "items": { "$ref": "#/$defs/citation" } },
           "explanation": { "type": "string" }
         }
       }
@@ -44,11 +59,44 @@
         "properties": {
           "timestamp": { "type": "string", "format": "date-time" },
           "description": { "type": "string" },
-          "evidence_id": { "type": "string", "format": "uuid" }
+          "evidence_id": { "type": "string", "format": "uuid" },
+          "citations": { "type": "array", "items": { "$ref": "#/$defs/citation" } }
         }
       }
     },
+    "gaps": {
+      "type": "array",
+      "description": "Lo que falta para sostener el caso (p. ej. un reclamo escrito ante la empresa).",
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string" },
+          "detail": { "type": "string" },
+          "severity": { "enum": ["info", "low", "medium", "high"] }
+        }
+      }
+    },
+    "stale": {
+      "type": "boolean",
+      "description": "true si después del análisis cambió la descripción del caso o cambiaron sus evidencias."
+    },
     "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
     "created_at": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "citation": {
+      "type": "object",
+      "description": "De dónde sale una afirmación. El backend descarta la cita si quote no aparece tal cual en el texto citado.",
+      "required": ["source", "quote"],
+      "properties": {
+        "source": { "enum": ["evidence", "description"] },
+        "evidence_id": { "type": "string", "format": "uuid" },
+        "page": { "type": "integer", "minimum": 1, "description": "Número de la página en evidence.pages[]." },
+        "quote": { "type": "string", "description": "Fragmento copiado tal cual del texto citado." }
+      },
+      "if": { "properties": { "source": { "const": "evidence" } } },
+      "then": { "required": ["evidence_id", "page"] }
+    }
   }
 }
