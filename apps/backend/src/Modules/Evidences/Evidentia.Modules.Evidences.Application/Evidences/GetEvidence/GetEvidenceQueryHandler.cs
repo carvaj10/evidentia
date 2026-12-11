@@ -23,6 +23,7 @@ public sealed class GetEvidenceQueryHandler(
 
         await using DbConnection connection = await dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
+        // The pages only count once the evidence is processed: a retried extraction replaces them.
         const string sql =
             $"""
              SELECT
@@ -30,22 +31,34 @@ public sealed class GetEvidenceQueryHandler(
                  e.case_id AS {nameof(EvidenceRow.CaseId)},
                  e.type::text AS {nameof(EvidenceRow.Type)},
                  e.file_name AS {nameof(EvidenceRow.FileName)},
+                 e.content_type AS {nameof(EvidenceRow.ContentType)},
+                 e.size_bytes AS {nameof(EvidenceRow.SizeBytes)},
                  e.sha256 AS {nameof(EvidenceRow.Sha256)},
                  e.status::text AS {nameof(EvidenceRow.Status)},
-                 pages.text AS {nameof(EvidenceRow.ExtractedText)},
-                 pages.count AS {nameof(EvidenceRow.PageCount)}
+                 e.failure_code AS {nameof(EvidenceRow.FailureCode)},
+                 e.status = 'processed' AS {nameof(EvidenceRow.IsProcessed)},
+                 e.created_at AS {nameof(EvidenceRow.CreatedAt)},
+                 e.updated_at AS {nameof(EvidenceRow.UpdatedAt)}
              FROM evidences.evidences e
-             LEFT JOIN LATERAL (
-                 SELECT string_agg(p.text, E'\n\n' ORDER BY p.number) AS text, count(*)::int AS count
-                 FROM evidences.evidence_pages p
-                 WHERE p.evidence_id = e.id
-             ) pages ON e.status = 'processed'
              WHERE e.id = @EvidenceId
+               AND e.case_id = @CaseId;
+
+             SELECT
+                 p.number AS {nameof(EvidencePageResponse.Number)},
+                 p.text AS {nameof(EvidencePageResponse.Text)}
+             FROM evidences.evidence_pages p
+             JOIN evidences.evidences e ON e.id = p.evidence_id
+             WHERE p.evidence_id = @EvidenceId
                AND e.case_id = @CaseId
+               AND e.status = 'processed'
+             ORDER BY p.number;
              """;
 
-        EvidenceRow? row = await connection.QuerySingleOrDefaultAsync<EvidenceRow>(
+        await using SqlMapper.GridReader results = await connection.QueryMultipleAsync(
             new CommandDefinition(sql, query, cancellationToken: cancellationToken));
+
+        EvidenceRow? row = await results.ReadSingleOrDefaultAsync<EvidenceRow>();
+        List<EvidencePageResponse> pages = [.. await results.ReadAsync<EvidencePageResponse>()];
 
         if (row is null)
         {
@@ -57,10 +70,16 @@ public sealed class GetEvidenceQueryHandler(
             row.CaseId,
             row.Type,
             row.FileName,
+            row.ContentType,
+            row.SizeBytes,
             row.Sha256,
             row.Status,
-            row.ExtractedText,
-            row.PageCount is int pages ? new EvidenceMetadataResponse(pages) : null);
+            row.FailureCode,
+            pages.Count > 0 ? string.Join("\n\n", pages.Select(p => p.Text)) : null,
+            pages,
+            row.IsProcessed ? new EvidenceMetadataResponse(pages.Count) : null,
+            row.CreatedAt,
+            row.UpdatedAt);
     }
 
     private sealed record EvidenceRow(
@@ -68,8 +87,12 @@ public sealed class GetEvidenceQueryHandler(
         Guid CaseId,
         string Type,
         string FileName,
+        string ContentType,
+        long SizeBytes,
         string Sha256,
         string Status,
-        string? ExtractedText,
-        int? PageCount);
+        string? FailureCode,
+        bool IsProcessed,
+        DateTime CreatedAt,
+        DateTime UpdatedAt);
 }

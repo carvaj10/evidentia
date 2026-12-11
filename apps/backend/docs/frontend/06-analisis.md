@@ -187,9 +187,9 @@ export function findQuote(text: string, quote: string): [number, number] | null 
 }
 ```
 
-- `extracted_text` junta todas las páginas, separadas por una línea en blanco, sin marcar dónde
-  empieza cada una. Busca la cita en el texto completo y muestra la página (`page`) como etiqueta.
-  El texto página por página (`pages[]`) ya está en el contrato, pero la API todavía no lo envía.
+- Busca la cita en la página que dice: `evidence.pages.find((p) => p.number === citation.page)`.
+  Es el mismo texto contra el que el backend la comprobó. `extracted_text` junta todas las páginas,
+  así que sirve para mostrar el documento entero, pero no dice dónde empieza cada una.
 - Si `findQuote` devuelve `null` (un caso raro de normalización), muestra la cita sin resaltar.
 
 ## Ejemplo de flujo

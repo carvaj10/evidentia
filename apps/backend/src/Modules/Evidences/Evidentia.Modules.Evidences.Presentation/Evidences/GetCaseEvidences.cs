@@ -22,7 +22,7 @@ internal sealed class GetCaseEvidences : IEndpoint
         })
         .WithName("GetCaseEvidences")
         .WithSummary("List case evidences")
-        .WithDescription("Every evidence of the case, oldest first, without the extracted text.")
+        .WithDescription("Every evidence of the case, oldest first, without its text. failure_code says why a failed one could not be read.")
         .Produces<IReadOnlyList<EvidenceSummaryResponse>>()
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .WithStandardProblemResponses()

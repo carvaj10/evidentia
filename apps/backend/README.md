@@ -356,6 +356,11 @@ y enviar `{"credential": "dev:tu@correo.com"}`.
 
 Estados: `uploaded` → `processing` → `processed` | `failed`.
 
+La lista y el detalle siguen `evidence.schema.json`: además del tipo, el nombre y el estado, traen
+`content_type`, `size_bytes`, `failure_code` (el código del catálogo mientras está `failed`),
+`created_at` y `updated_at`. El detalle agrega `extracted_text` y `pages[]` (`number`, `text`), que
+es el texto que citan los análisis. Los `facts[]` del contrato no se guardan.
+
 La extracción llama a `POST {Evidences:DocumentEngine:BaseUrl}/extract` con la ruta relativa del
 archivo, y el motor lo lee del volumen compartido. El contrato es
 `packages/contracts/extraction.schema.json`, y lo que le falta al motor está en
@@ -416,9 +421,6 @@ los tenga, las corridas terminan en `failed` con `Analyses.AiEngineUnavailable`.
 - **`document-engine`**: le falta `POST /extract` (ver `docs/cambios-fuera-del-backend/`).
 - **`ai-engine`**: le faltan `POST /agents/{agent}/run` y `POST /workflows/case-analysis` (ver
   `docs/cambios-fuera-del-backend/`).
-- **Campos nuevos de la evidencia**: `evidence.schema.json` ya tiene `pages[]`, `content_type`,
-  `size_bytes`, `failure_code`, `created_at` y `updated_at`. El backend los guarda, pero la API
-  todavía no los envía.
 - **Extracción que se queda en `processing`**: si el trabajo en segundo plano muere después de
   agotar sus reintentos, la evidencia no se puede reintentar ni borrar. Falta la misma salida por
   tiempo que ya tienen las corridas de análisis.

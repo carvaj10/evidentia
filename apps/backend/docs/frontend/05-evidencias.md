@@ -10,7 +10,7 @@ WhatsApp. Al subirla, el backend extrae su texto en segundo plano. Solo las evid
 |---|---|---|
 | `POST /api/cases/{caseId}/evidences` | multipart, campo `file` | 200 `{ id }` |
 | `GET /api/cases/{caseId}/evidences` | — | 200 `EvidenceSummary[]`, de la más vieja a la más nueva, sin el texto |
-| `GET /api/cases/{caseId}/evidences/{evidenceId}` | — | 200 `Evidence`, con `extracted_text` |
+| `GET /api/cases/{caseId}/evidences/{evidenceId}` | — | 200 `Evidence`, con `extracted_text` y `pages[]` |
 | `GET /api/cases/{caseId}/evidences/{evidenceId}/content` | — | 200 el archivo original (descarga, admite rangos) |
 | `POST /api/cases/{caseId}/evidences/{evidenceId}/extract` | — | 202: reintenta la extracción |
 | `DELETE /api/cases/{caseId}/evidences/{evidenceId}` | — | 204 |
@@ -46,7 +46,10 @@ uploaded ──► processing ──► processed
 | `uploaded` | «En cola» | Borrar. Si se queda así (la extracción no arrancó), **Extraer** con `POST .../extract` |
 | `processing` | «Leyendo el documento…», con un indicador | Ninguna (borrar responde 409) |
 | `processed` | Listo, con `metadata.pages` | Ver texto, descargar, borrar |
-| `failed` | «No se pudo leer» | Reintentar, borrar |
+| `failed` | El texto de `failure_code` (ver abajo) | Reintentar, borrar |
+
+En la lista, `created_at` es la fecha de subida, y `size_bytes` y `content_type` sirven para
+mostrar el tamaño y el icono del archivo.
 
 La extracción tarda de segundos a unos minutos. El cambio de estado llega por tiempo real
 (`evidence.processed` o `evidence.failed`, ver [07-tiempo-real](07-tiempo-real.md)). Sin conexión
@@ -61,7 +64,8 @@ en vivo, recarga la lista cada pocos segundos mientras alguna esté `uploaded` o
 | Reintentar | 409 `Evidences.InvalidStatus` si está `processing` o `processed` |
 | Borrar | 403 `Evidences.CannotDelete`; 409 `Evidences.InvalidStatus` (`processing`) o `Evidences.AnalysisInProgress` (se está analizando el caso) |
 
-Cuando la extracción falla, el evento `evidence.failed` trae uno de estos `error_code`:
+Cuando la extracción falla, `failure_code` (y el `error_code` del evento `evidence.failed`) trae
+uno de estos códigos:
 
 - `Evidences.ExtractionFailed`: el archivo está dañado, protegido con contraseña o no se puede
   leer. Reintentar no sirve: hay que subir otro.
@@ -128,13 +132,6 @@ export async function evidencePreviewUrl(caseId: string, evidenceId: string) {
 
 ## Lo que no trae la respuesta
 
-Hoy la evidencia **no** dice quién la subió, cuándo se subió ni por qué falló. Consecuencias:
-
-- Un invitado no puede saber de antemano cuáles puede borrar. Muestra **Borrar** a todos y, si
-  llega 403 `Evidences.CannotDelete`, muestra el texto. El dueño puede borrar todas.
-- El motivo de un `failed` solo llega en el evento `evidence.failed`. Si la página se recarga, ya no
-  se sabe: muestra un texto genérico y el botón **Reintentar**.
-
-`created_at`, `failure_code` y el texto por página (`pages[]`) ya están en
-`packages/contracts/evidence.schema.json`: falta que la API los envíe. Quién la subió (o un
-`can_delete`) no está en el contrato.
+La evidencia **no** dice quién la subió, y `packages/contracts/evidence.schema.json` tampoco lo
+tiene. Por eso un invitado no puede saber de antemano cuáles puede borrar: muestra **Borrar** a
+todos y, si llega 403 `Evidences.CannotDelete`, muestra el texto. El dueño puede borrar todas.

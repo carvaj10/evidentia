@@ -39,6 +39,20 @@ public sealed class UploadEvidenceTests(EvidentiaApiFactory factory) : Integrati
         evidence.GetProperty("sha256").GetString().ShouldBe(Convert.ToHexStringLower(SHA256.HashData(content)));
         evidence.GetProperty("status").GetString().ShouldBe("uploaded");
         evidence.GetProperty("metadata").ValueKind.ShouldBe(JsonValueKind.Null);
+        evidence.GetProperty("content_type").GetString().ShouldBe("application/pdf");
+        evidence.GetProperty("size_bytes").GetInt64().ShouldBe(content.Length);
+        evidence.GetProperty("failure_code").ValueKind.ShouldBe(JsonValueKind.Null);
+        DateTime createdAt = evidence.GetProperty("created_at").GetDateTime();
+        createdAt.ShouldBe(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+        evidence.GetProperty("updated_at").GetDateTime().ShouldBeGreaterThanOrEqualTo(createdAt);
+        evidence.TryGetProperty("pages", out _).ShouldBeFalse();
+
+        // Not processed yet: no text, no pages.
+        JsonElement detail = await owner.Client.GetFromJsonAsync<JsonElement>($"/api/cases/{caseId}/evidences/{evidenceId}");
+        detail.GetProperty("extracted_text").ValueKind.ShouldBe(JsonValueKind.Null);
+        detail.GetProperty("pages").GetArrayLength().ShouldBe(0);
+        detail.GetProperty("size_bytes").GetInt64().ShouldBe(content.Length);
+        detail.GetProperty("created_at").GetDateTime().ShouldBe(createdAt);
 
         // Native enums, row version and the path built from the ids, straight from the table.
         Evidence stored = await QueryDbAsync<EvidencesDbContext, Evidence>(db =>

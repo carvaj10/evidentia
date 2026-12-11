@@ -75,8 +75,7 @@ El frontend y la API deben estar en el **mismo sitio** (por ejemplo `localhost:3
 | **Cambiar el estado del caso** | Todo caso sale en `draft`. Muestra el estado, pero sin acciones. |
 | **Quitar una invitación o transferir un caso** | No existe en la API. |
 | `is_owner` en el detalle de un caso | Úsalo de la lista (`GET /api/cases`) o usa `can_invite` de `GET .../members` (solo el dueño lo tiene en `true`). |
-| Cuándo se subió una evidencia, por qué falló y su texto por página | Están en el contrato, pero la API aún no los envía. Ver [05-evidencias](05-evidencias.md#lo-que-no-trae-la-respuesta). |
-| Quién subió una evidencia | No está ni en el contrato. Ver [05-evidencias](05-evidencias.md#lo-que-no-trae-la-respuesta). |
+| Quién subió una evidencia | No está en el contrato. Ver [05-evidencias](05-evidencias.md#lo-que-no-trae-la-respuesta). |
 | Eventos en vivo al editar un caso o al invitar | No hay. Recarga después de tu propia acción. |
 
 Si alguno de estos huecos bloquea una pantalla, pídelo al backend: varios son un campo más en una
