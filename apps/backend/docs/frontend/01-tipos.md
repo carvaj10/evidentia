@@ -103,13 +103,21 @@ export type EvidenceSummary = {
   case_id: Uuid;
   type: EvidenceType;
   file_name: string;
+  content_type: string; // MIME type, e.g. "application/pdf"
+  size_bytes: number;
   sha256: string;
   status: EvidenceStatus;
+  failure_code: string | null; // error catalog code while status is "failed"
   metadata: { pages: number } | null; // set once processed
+  created_at: IsoDateTime; // when it was uploaded
+  updated_at: IsoDateTime;
 };
 
+export type EvidencePage = { number: number; text: string };
+
 export type Evidence = EvidenceSummary & {
-  extracted_text: string | null; // null until processed
+  extracted_text: string | null; // every page joined by a blank line; null until processed
+  pages: EvidencePage[]; // empty until processed; citation.page is a page number
 };
 
 // ---------- Analyses ----------
@@ -240,6 +248,4 @@ export type CaseEvent<T extends CaseEventType = CaseEventType> = {
 - `CaseStatus` tiene cinco valores, pero hoy todo caso se queda en `draft`.
 - `agent.started`, `agent.completed` y `report.ready` están en `event.schema.json`, pero la API
   aún no los emite.
-- `evidence.schema.json` ya tiene `pages[]`, `content_type`, `size_bytes`, `failure_code`,
-  `created_at` y `updated_at`, pero la API todavía no los envía. Cuando lleguen, se agregan a
-  `EvidenceSummary` y `Evidence`.
+- `facts[]` de `evidence.schema.json` no se envía: el backend no guarda esos datos.

@@ -49,10 +49,16 @@ public sealed class EvidenceExtractionTests(EvidentiaApiFactory factory) : Integ
         evidence.GetProperty("status").GetString().ShouldBe("processed");
         evidence.GetProperty("extracted_text").GetString().ShouldBe("Invoice 001\n\nWarranty: 12 months");
         evidence.GetProperty("metadata").GetProperty("pages").GetInt32().ShouldBe(2);
+        evidence.GetProperty("failure_code").ValueKind.ShouldBe(JsonValueKind.Null);
+        JsonElement[] pages = [.. evidence.GetProperty("pages").EnumerateArray()];
+        pages.Select(p => p.GetProperty("number").GetInt32()).ShouldBe([1, 2]);
+        pages.Select(p => p.GetProperty("text").GetString()).ShouldBe(["Invoice 001", "Warranty: 12 months"]);
 
         JsonElement summary = (await owner.Client.GetFromJsonAsync<JsonElement>($"/api/cases/{caseId}/evidences"))[0];
         summary.GetProperty("metadata").GetProperty("pages").GetInt32().ShouldBe(2);
         summary.TryGetProperty("extracted_text", out _).ShouldBeFalse();
+        summary.TryGetProperty("pages", out _).ShouldBeFalse();
+        summary.GetProperty("updated_at").GetDateTime().ShouldBeGreaterThan(summary.GetProperty("created_at").GetDateTime());
     }
 
     [Fact]
@@ -105,6 +111,13 @@ public sealed class EvidenceExtractionTests(EvidentiaApiFactory factory) : Integ
         Evidence evidence = await WaitForStatusAsync(evidenceId, EvidenceStatus.Failed);
         evidence.FailureCode.ShouldBe("Evidences.ExtractionFailed");
         evidence.Pages.ShouldBeEmpty();
+
+        // The reason reaches the client, so it survives a page reload.
+        JsonElement detail = await owner.Client.GetFromJsonAsync<JsonElement>($"/api/cases/{caseId}/evidences/{evidenceId}");
+        detail.GetProperty("failure_code").GetString().ShouldBe("Evidences.ExtractionFailed");
+        detail.GetProperty("pages").GetArrayLength().ShouldBe(0);
+        JsonElement summary = (await owner.Client.GetFromJsonAsync<JsonElement>($"/api/cases/{caseId}/evidences"))[0];
+        summary.GetProperty("failure_code").GetString().ShouldBe("Evidences.ExtractionFailed");
     }
 
     [Fact]

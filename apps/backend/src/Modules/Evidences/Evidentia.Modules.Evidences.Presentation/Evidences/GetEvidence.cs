@@ -25,7 +25,7 @@ internal sealed class GetEvidence : IEndpoint
         })
         .WithName("GetEvidence")
         .WithSummary("Get evidence")
-        .WithDescription("The evidence and, once processed, its extracted text and page count.")
+        .WithDescription("The evidence and, once processed, its text: whole (extracted_text) and per page (pages), which the analyses cite.")
         .Produces<EvidenceResponse>()
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .WithStandardProblemResponses()

@@ -34,11 +34,16 @@ public sealed class GetCaseEvidencesQueryHandler(
                  e.case_id AS {nameof(EvidenceRow.CaseId)},
                  e.type::text AS {nameof(EvidenceRow.Type)},
                  e.file_name AS {nameof(EvidenceRow.FileName)},
+                 e.content_type AS {nameof(EvidenceRow.ContentType)},
+                 e.size_bytes AS {nameof(EvidenceRow.SizeBytes)},
                  e.sha256 AS {nameof(EvidenceRow.Sha256)},
                  e.status::text AS {nameof(EvidenceRow.Status)},
+                 e.failure_code AS {nameof(EvidenceRow.FailureCode)},
                  CASE WHEN e.status = 'processed' THEN
                      (SELECT count(*)::int FROM evidences.evidence_pages p WHERE p.evidence_id = e.id)
-                 END AS {nameof(EvidenceRow.PageCount)}
+                 END AS {nameof(EvidenceRow.PageCount)},
+                 e.created_at AS {nameof(EvidenceRow.CreatedAt)},
+                 e.updated_at AS {nameof(EvidenceRow.UpdatedAt)}
              FROM evidences.evidences e
              WHERE e.case_id = @CaseId
              ORDER BY e.created_at, e.id
@@ -53,9 +58,14 @@ public sealed class GetCaseEvidencesQueryHandler(
                 row.CaseId,
                 row.Type,
                 row.FileName,
+                row.ContentType,
+                row.SizeBytes,
                 row.Sha256,
                 row.Status,
-                row.PageCount is int pages ? new EvidenceMetadataResponse(pages) : null))
+                row.FailureCode,
+                row.PageCount is int pages ? new EvidenceMetadataResponse(pages) : null,
+                row.CreatedAt,
+                row.UpdatedAt))
             .ToList();
     }
 
@@ -64,7 +74,12 @@ public sealed class GetCaseEvidencesQueryHandler(
         Guid CaseId,
         string Type,
         string FileName,
+        string ContentType,
+        long SizeBytes,
         string Sha256,
         string Status,
-        int? PageCount);
+        string? FailureCode,
+        int? PageCount,
+        DateTime CreatedAt,
+        DateTime UpdatedAt);
 }

@@ -36,7 +36,7 @@ Cada evento llega así:
 |---|---|---|---|
 | `evidence.uploaded` | Alguien subió una evidencia | `evidence_id` | Recargar evidencias |
 | `evidence.processed` | Se extrajo su texto | `evidence_id`, `pages` | Recargar evidencias y análisis (los del caso pueden quedar `stale`) |
-| `evidence.failed` | La extracción falló | `evidence_id`, `error_code` | Recargar evidencias y mostrar el texto de `error_code`: es el único lugar donde llega |
+| `evidence.failed` | La extracción falló | `evidence_id`, `error_code` | Recargar evidencias y avisar con el texto de `error_code` (también queda en `failure_code`) |
 | `evidence.deleted` | Alguien borró una evidencia | `evidence_id` | Quitarla de la lista; recargar análisis |
 | `agent.progress` | El análisis avanzó | `run_id`, `step`, `done`, `total` | Actualizar la barra de avance |
 | `evidence.analyzed` | Una evidencia tiene su análisis | `analysis_id`, `evidence_id` | Recargar análisis |
