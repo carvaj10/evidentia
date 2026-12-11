@@ -31,14 +31,15 @@ docker compose up -d --build   # o: make up
 | Servicio        | URL                          |
 | --------------- | ---------------------------- |
 | Frontend        | http://localhost:3000        |
-| Backend         | http://localhost:8000/docs   |
+| Backend         | http://localhost:8000/docs (Scalar) |
 | AI Engine       | http://localhost:8001/docs   |
 | Document Engine | http://localhost:8002/docs   |
 | PostgreSQL      | `localhost:5432`             |
+| Redis           | `localhost:6379`             |
 
 Otros comandos: `make logs`, `make logs s=backend`, `make ps`, `make test`, `make down`.
 
-El código de cada módulo se monta como volumen, así que los cambios se recargan solos sin reconstruir.
+El código de los módulos Python y del frontend se monta como volumen, así que los cambios se recargan solos. El backend (.NET) se reconstruye con `docker compose up -d --build backend`, o se ejecuta en local con `dotnet watch` (ver [`apps/backend/README.md`](apps/backend/README.md)).
 
 ---
 
@@ -48,10 +49,11 @@ El código de cada módulo se monta como volumen, así que los cambios se recarg
                   ┌──────────────────────────┐
                   │  Frontend  (React · 3000) │
                   └────────────┬─────────────┘
-                     REST + WebSocket
+                     REST + SignalR
                   ┌────────────▼─────────────┐
-                  │  Backend  (FastAPI · 8000)│──────► PostgreSQL
-                  └──────┬─────────────┬─────┘──────► File storage (local)
+                  │  Backend  (.NET 10 · 8000)│──────► PostgreSQL
+                  └──────┬─────────────┬─────┘──────► Redis (caché + backplane SignalR)
+                         │             │      ──────► File storage (local)
                     REST │             │ REST
        ┌─────────────────▼───┐   ┌─────▼──────────────────┐
        │ AI Engine (8001)    │   │ Document Engine (8002) │
@@ -69,11 +71,12 @@ El código de cada módulo se monta como volumen, así que los cambios se recarg
 | Módulo          | Tecnologías                         |
 | --------------- | ----------------------------------- |
 | Frontend        | React, TypeScript, Vite, Tailwind, shadcn/ui |
-| Backend         | Python, FastAPI, SQLAlchemy, Alembic |
+| Backend         | .NET 10, ASP.NET Core Minimal APIs, EF Core + Dapper, Wolverine, SignalR |
 | AI Engine       | Python, FastAPI, LangGraph, Pydantic |
 | Document Engine | Python, FastAPI, PyMuPDF, Tesseract, Pillow |
 | Base de datos   | PostgreSQL 16                       |
-| Comunicación    | REST y WebSockets                   |
+| Caché           | Redis 7 (también backplane de SignalR) |
+| Comunicación    | REST y SignalR (WebSockets)         |
 | Infraestructura | Docker Compose                      |
 
 ---
@@ -141,10 +144,11 @@ Es dueño de **la API, los datos y la coordinación**.
 - Modelos y migraciones de PostgreSQL (casos, evidencias, análisis).
 - Subida y almacenamiento de archivos en `infrastructure/storage`.
 - Llamar al Document Engine y al AI Engine (`app/integrations/`).
-- Emitir eventos en tiempo real por WebSocket (`event.schema.json`).
+- Emitir eventos en tiempo real por SignalR (`event.schema.json`), con Redis como backplane.
+- Inicio de sesión con Google, roles (cliente / equipo) y quién ve cada caso.
 - Generar y servir el informe final (PDF) a partir de lo que devuelve el `reporter`.
 - Mantener `docker-compose.yml` y la CI funcionando.
-- **Entrega:** la API REST `/api/...` y el WebSocket `/ws/cases/{id}`.
+- **Entrega:** la API REST `/api/...` y el hub SignalR `/hubs/cases`.
 
 ### 🎨 Persona 4 — Frontend
 
@@ -152,7 +156,7 @@ Es dueño de **lo que ve el usuario** y de la demo.
 
 - Configurar shadcn/ui y la navegación.
 - Pantallas: lista de casos, detalle del caso, subida de evidencias, cronología, panel de agentes, negociación e informes.
-- Cliente de la API (`src/services/`) y conexión al WebSocket para el progreso en vivo.
+- Cliente de la API (`src/services/`) y conexión al hub SignalR (`@microsoft/signalr`) para el progreso en vivo.
 - Tipos TypeScript generados a partir de `packages/contracts/`.
 - **Entrega:** el flujo de la demo de principio a fin en el navegador.
 
@@ -177,7 +181,7 @@ Los esquemas viven en [`packages/contracts/`](packages/contracts) y son **la ún
 | `case.schema.json` | Un caso y sus partes | Backend | Frontend, AI Engine |
 | `evidence.schema.json` | Una evidencia ya procesada | Document Engine | Backend, AI Engine, Frontend |
 | `analysis.schema.json` | El resultado de un agente | AI Engine | Backend, Frontend |
-| `event.schema.json` | Eventos de WebSocket | Backend | Frontend |
+| `event.schema.json` | Eventos en tiempo real (SignalR) | Backend | Frontend |
 
 ### Endpoints entre servicios
 
@@ -186,15 +190,19 @@ Los esquemas viven en [`packages/contracts/`](packages/contracts) y son **la ún
 | Document Engine | `POST /extract` | archivo (multipart) + `case_id` + `type` | `Evidence` |
 | AI Engine | `POST /agents/{agent}/run` | `{ case, evidences[] }` | `Analysis` |
 | AI Engine | `POST /workflows/case-analysis` | `{ case, evidences[] }` | `Analysis[]` |
-| Backend | `GET/POST /api/cases` | — / `Case` | `Case[]` / `Case` |
+| Backend | `POST /api/auth/google` | `{ credential }` (ID token de Google) | usuario + cookie de sesión |
+| Backend | `GET /api/auth/me` | — | usuario actual y rol (`client`/`team`) |
+| Backend | `GET/POST /api/cases` | — / `Case` | `Case[]` / `Case` (solo los propios y los compartidos) |
 | Backend | `GET /api/cases/{id}` | — | `Case` |
 | Backend | `POST /api/cases/{id}/evidences` | archivo (multipart) | `Evidence` |
-| Backend | `POST /api/cases/{id}/analyze` | — | `202 Accepted` (resultados por WebSocket) |
+| Backend | `POST /api/cases/{id}/analyze` | — | `202 Accepted` (progreso por SignalR) |
 | Backend | `GET /api/cases/{id}/analyses` | — | `Analysis[]` |
 | Backend | `GET /api/cases/{id}/report` | — | PDF |
-| Backend | `WS /ws/cases/{id}` | — | flujo de `Event` |
+| Backend | `POST /api/cases/{id}/members` | `{ email }` | `204` (invita a ver el caso; solo el dueño) |
+| Backend | `GET /api/statistics/cases` · `/users` | — | estadísticas (solo equipo Evidentia) |
+| Backend | SignalR `/hubs/cases` | `JoinCase(caseId)` | flujo de `Event` (`ReceiveCaseEvent`) |
 
-Más detalle en [`docs/api.md`](docs/api.md).
+Más detalle en [`docs/api.md`](docs/api.md). Inicio de sesión con Google: [`apps/backend/docs/auth-google.md`](apps/backend/docs/auth-google.md).
 
 > **Cambiar un contrato** requiere un PR propio que toque solo `packages/contracts/` y la aprobación de las 4 personas. Así nadie rompe a los demás sin avisar.
 
@@ -218,13 +226,13 @@ Pensado para que nadie se quede bloqueado esperando a otro: cada uno trabaja con
 | `POST /agents/{agent}/run` devolviendo un `Analysis` fijo | `POST /extract` devolviendo un `Evidence` fijo | Modelos + migraciones + CRUD de casos | Layout, navegación y shadcn/ui |
 | Proveedor de LLM + primer prompt (`investigator`) | Extractor de PDF (PyMuPDF) | Subida de archivos a storage | Lista y detalle de casos (con datos mock) |
 | Grafo de LangGraph con 2 agentes | OCR de imágenes (Tesseract) | Clientes HTTP a los dos motores | Pantalla de subida de evidencias |
-| Esquemas Pydantic = `analysis.schema.json` | Parser de exportación de WhatsApp | WebSocket con eventos de prueba | Cronología y panel de agentes |
+| Esquemas Pydantic = `analysis.schema.json` | Parser de exportación de WhatsApp | Hub SignalR con eventos de prueba | Cronología y panel de agentes |
 
 ### Fase 2 — Integración
 
 - [ ] **Backend ↔ Document Engine:** subir un PDF real y guardar la `Evidence` resultante.
 - [ ] **Backend ↔ AI Engine:** lanzar `case-analysis` y guardar los `Analysis`.
-- [ ] **Backend ↔ Frontend:** sustituir los mocks por la API real y el WebSocket.
+- [ ] **Backend ↔ Frontend:** sustituir los mocks por la API real y el hub SignalR.
 - [ ] Completar los 6 agentes y el flujo completo de negociación + informe.
 
 ### Fase 3 — Demo
