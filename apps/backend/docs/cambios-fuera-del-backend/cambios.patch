@@ -1,0 +1,304 @@
+diff --git a/.env.example b/.env.example
+index 7343160..762f523 100644
+--- a/.env.example
++++ b/.env.example
+@@ -11,5 +11,21 @@ LLM_PROVIDER=anthropic
+ ANTHROPIC_API_KEY=
+ LLM_MODEL=claude-sonnet-5-5
+ 
++# --- Inicio de sesión con Google (ver apps/backend/docs/auth-google.md) ---
++# ID de cliente OAuth de tipo "Aplicación web" (termina en .apps.googleusercontent.com).
++# Es público: lo usan el backend y el frontend. No hace falta el secreto del cliente.
++GOOGLE_CLIENT_ID=
++# Correos del equipo Evidentia (ven estadísticas), separados por comas.
++EVIDENTIA_TEAM_EMAILS=
++# Solo en local: acepta "dev:correo@ejemplo.com" como credencial, sin Google.
++# Nunca en producción (la API no arranca si está activo en Production).
++EVIDENTIA_DEV_SIGN_IN=false
++
++# --- AWS: correo (SES), SMS (SNS) y archivos (S3) ---
++# Llaves de un usuario IAM. Compose las pasa al backend y el SDK de AWS las lee solo. El resto de
++# la configuración (región, bucket, remitente) está en el nodo "Aws" de appsettings.
++AWS_ACCESS_KEY_ID=
++AWS_SECRET_ACCESS_KEY=
++
+ # --- Frontend ---
+ VITE_API_URL=http://localhost:8000
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index e20c300..286c7ee 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -10,7 +10,7 @@ jobs:
+     strategy:
+       fail-fast: false
+       matrix:
+-        service: [apps/backend, services/ai-engine, services/document-engine]
++        service: [services/ai-engine, services/document-engine]
+     defaults:
+       run:
+         working-directory: ${{ matrix.service }}
+@@ -22,6 +22,21 @@ jobs:
+       - run: pip install -r requirements.txt
+       - run: pytest
+ 
++  backend:
++    runs-on: ubuntu-latest
++    defaults:
++      run:
++        working-directory: apps/backend
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-dotnet@v4
++        with:
++          global-json-file: apps/backend/global.json
++      - run: dotnet restore Evidentia.slnx
++      - run: dotnet build Evidentia.slnx --no-restore -c Release
++      # Unit + integration tests (Testcontainers starts PostgreSQL and Redis on the runner's Docker).
++      - run: dotnet test Evidentia.slnx --no-build -c Release
++
+   frontend:
+     runs-on: ubuntu-latest
+     defaults:
+diff --git a/Makefile b/Makefile
+index ffb0cf5..ec85fd3 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,4 +1,4 @@
+-.PHONY: setup up down logs ps test
++.PHONY: setup up down logs ps test test-backend
+ 
+ setup:            ## Crea .env a partir de .env.example
+ 	@test -f .env || cp .env.example .env
+@@ -15,7 +15,9 @@ logs:             ## Logs en vivo (make logs s=backend para uno solo)
+ ps:               ## Estado de los servicios
+ 	docker compose ps
+ 
+-test:             ## Ejecuta los tests de los servicios Python
+-	docker compose run --rm backend pytest
++test: test-backend ## Ejecuta los tests de todos los servicios
+ 	docker compose run --rm ai-engine pytest
+ 	docker compose run --rm document-engine pytest
++
++test-backend:     ## Tests del backend .NET (unitarios + integración; requiere .NET 10 SDK y Docker)
++	cd apps/backend && dotnet test Evidentia.slnx
+diff --git a/README.md b/README.md
+index 236bb98..5506ddd 100644
+--- a/README.md
++++ b/README.md
+@@ -31,14 +31,15 @@ docker compose up -d --build   # o: make up
+ | Servicio        | URL                          |
+ | --------------- | ---------------------------- |
+ | Frontend        | http://localhost:3000        |
+-| Backend         | http://localhost:8000/docs   |
++| Backend         | http://localhost:8000/docs (Scalar) |
+ | AI Engine       | http://localhost:8001/docs   |
+ | Document Engine | http://localhost:8002/docs   |
+ | PostgreSQL      | `localhost:5432`             |
++| Redis           | `localhost:6379`             |
+ 
+ Otros comandos: `make logs`, `make logs s=backend`, `make ps`, `make test`, `make down`.
+ 
+-El código de cada módulo se monta como volumen, así que los cambios se recargan solos sin reconstruir.
++El código de los módulos Python y del frontend se monta como volumen, así que los cambios se recargan solos. El backend (.NET) se reconstruye con `docker compose up -d --build backend`, o se ejecuta en local con `dotnet watch` (ver [`apps/backend/README.md`](apps/backend/README.md)).
+ 
+ ---
+ 
+@@ -48,10 +49,11 @@ El código de cada módulo se monta como volumen, así que los cambios se recarg
+                   ┌──────────────────────────┐
+                   │  Frontend  (React · 3000) │
+                   └────────────┬─────────────┘
+-                     REST + WebSocket
++                     REST + SignalR
+                   ┌────────────▼─────────────┐
+-                  │  Backend  (FastAPI · 8000)│──────► PostgreSQL
+-                  └──────┬─────────────┬─────┘──────► File storage (local)
++                  │  Backend  (.NET 10 · 8000)│──────► PostgreSQL
++                  └──────┬─────────────┬─────┘──────► Redis (caché + backplane SignalR)
++                         │             │      ──────► File storage (local)
+                     REST │             │ REST
+        ┌─────────────────▼───┐   ┌─────▼──────────────────┐
+        │ AI Engine (8001)    │   │ Document Engine (8002) │
+@@ -69,11 +71,12 @@ El código de cada módulo se monta como volumen, así que los cambios se recarg
+ | Módulo          | Tecnologías                         |
+ | --------------- | ----------------------------------- |
+ | Frontend        | React, TypeScript, Vite, Tailwind, shadcn/ui |
+-| Backend         | Python, FastAPI, SQLAlchemy, Alembic |
++| Backend         | .NET 10, ASP.NET Core Minimal APIs, EF Core + Dapper, Wolverine, SignalR |
+ | AI Engine       | Python, FastAPI, LangGraph, Pydantic |
+ | Document Engine | Python, FastAPI, PyMuPDF, Tesseract, Pillow |
+ | Base de datos   | PostgreSQL 16                       |
+-| Comunicación    | REST y WebSockets                   |
++| Caché           | Redis 7 (también backplane de SignalR) |
++| Comunicación    | REST y SignalR (WebSockets)         |
+ | Infraestructura | Docker Compose                      |
+ 
+ ---
+@@ -141,10 +144,11 @@ Es dueño de **la API, los datos y la coordinación**.
+ - Modelos y migraciones de PostgreSQL (casos, evidencias, análisis).
+ - Subida y almacenamiento de archivos en `infrastructure/storage`.
+ - Llamar al Document Engine y al AI Engine (`app/integrations/`).
+-- Emitir eventos en tiempo real por WebSocket (`event.schema.json`).
++- Emitir eventos en tiempo real por SignalR (`event.schema.json`), con Redis como backplane.
++- Inicio de sesión con Google, roles (cliente / equipo) y quién ve cada caso.
+ - Generar y servir el informe final (PDF) a partir de lo que devuelve el `reporter`.
+ - Mantener `docker-compose.yml` y la CI funcionando.
+-- **Entrega:** la API REST `/api/...` y el WebSocket `/ws/cases/{id}`.
++- **Entrega:** la API REST `/api/...` y el hub SignalR `/hubs/cases`.
+ 
+ ### 🎨 Persona 4 — Frontend
+ 
+@@ -152,7 +156,7 @@ Es dueño de **lo que ve el usuario** y de la demo.
+ 
+ - Configurar shadcn/ui y la navegación.
+ - Pantallas: lista de casos, detalle del caso, subida de evidencias, cronología, panel de agentes, negociación e informes.
+-- Cliente de la API (`src/services/`) y conexión al WebSocket para el progreso en vivo.
++- Cliente de la API (`src/services/`) y conexión al hub SignalR (`@microsoft/signalr`) para el progreso en vivo.
+ - Tipos TypeScript generados a partir de `packages/contracts/`.
+ - **Entrega:** el flujo de la demo de principio a fin en el navegador.
+ 
+@@ -177,7 +181,7 @@ Los esquemas viven en [`packages/contracts/`](packages/contracts) y son **la ún
+ | `case.schema.json` | Un caso y sus partes | Backend | Frontend, AI Engine |
+ | `evidence.schema.json` | Una evidencia ya procesada | Document Engine | Backend, AI Engine, Frontend |
+ | `analysis.schema.json` | El resultado de un agente | AI Engine | Backend, Frontend |
+-| `event.schema.json` | Eventos de WebSocket | Backend | Frontend |
++| `event.schema.json` | Eventos en tiempo real (SignalR) | Backend | Frontend |
+ 
+ ### Endpoints entre servicios
+ 
+@@ -186,15 +190,19 @@ Los esquemas viven en [`packages/contracts/`](packages/contracts) y son **la ún
+ | Document Engine | `POST /extract` | archivo (multipart) + `case_id` + `type` | `Evidence` |
+ | AI Engine | `POST /agents/{agent}/run` | `{ case, evidences[] }` | `Analysis` |
+ | AI Engine | `POST /workflows/case-analysis` | `{ case, evidences[] }` | `Analysis[]` |
+-| Backend | `GET/POST /api/cases` | — / `Case` | `Case[]` / `Case` |
++| Backend | `POST /api/auth/google` | `{ credential }` (ID token de Google) | usuario + cookie de sesión |
++| Backend | `GET /api/auth/me` | — | usuario actual y rol (`client`/`team`) |
++| Backend | `GET/POST /api/cases` | — / `Case` | `Case[]` / `Case` (solo los propios y los compartidos) |
+ | Backend | `GET /api/cases/{id}` | — | `Case` |
+ | Backend | `POST /api/cases/{id}/evidences` | archivo (multipart) | `Evidence` |
+-| Backend | `POST /api/cases/{id}/analyze` | — | `202 Accepted` (resultados por WebSocket) |
++| Backend | `POST /api/cases/{id}/analyze` | — | `202 Accepted` (progreso por SignalR) |
+ | Backend | `GET /api/cases/{id}/analyses` | — | `Analysis[]` |
+ | Backend | `GET /api/cases/{id}/report` | — | PDF |
+-| Backend | `WS /ws/cases/{id}` | — | flujo de `Event` |
++| Backend | `POST /api/cases/{id}/members` | `{ email }` | `204` (invita a ver el caso; solo el dueño) |
++| Backend | `GET /api/statistics/cases` · `/users` | — | estadísticas (solo equipo Evidentia) |
++| Backend | SignalR `/hubs/cases` | `JoinCase(caseId)` | flujo de `Event` (`ReceiveCaseEvent`) |
+ 
+-Más detalle en [`docs/api.md`](docs/api.md).
++Más detalle en [`docs/api.md`](docs/api.md). Inicio de sesión con Google: [`apps/backend/docs/auth-google.md`](apps/backend/docs/auth-google.md).
+ 
+ > **Cambiar un contrato** requiere un PR propio que toque solo `packages/contracts/` y la aprobación de las 4 personas. Así nadie rompe a los demás sin avisar.
+ 
+@@ -218,13 +226,13 @@ Pensado para que nadie se quede bloqueado esperando a otro: cada uno trabaja con
+ | `POST /agents/{agent}/run` devolviendo un `Analysis` fijo | `POST /extract` devolviendo un `Evidence` fijo | Modelos + migraciones + CRUD de casos | Layout, navegación y shadcn/ui |
+ | Proveedor de LLM + primer prompt (`investigator`) | Extractor de PDF (PyMuPDF) | Subida de archivos a storage | Lista y detalle de casos (con datos mock) |
+ | Grafo de LangGraph con 2 agentes | OCR de imágenes (Tesseract) | Clientes HTTP a los dos motores | Pantalla de subida de evidencias |
+-| Esquemas Pydantic = `analysis.schema.json` | Parser de exportación de WhatsApp | WebSocket con eventos de prueba | Cronología y panel de agentes |
++| Esquemas Pydantic = `analysis.schema.json` | Parser de exportación de WhatsApp | Hub SignalR con eventos de prueba | Cronología y panel de agentes |
+ 
+ ### Fase 2 — Integración
+ 
+ - [ ] **Backend ↔ Document Engine:** subir un PDF real y guardar la `Evidence` resultante.
+ - [ ] **Backend ↔ AI Engine:** lanzar `case-analysis` y guardar los `Analysis`.
+-- [ ] **Backend ↔ Frontend:** sustituir los mocks por la API real y el WebSocket.
++- [ ] **Backend ↔ Frontend:** sustituir los mocks por la API real y el hub SignalR.
+ - [ ] Completar los 6 agentes y el flujo completo de negociación + informe.
+ 
+ ### Fase 3 — Demo
+diff --git a/docker-compose.yml b/docker-compose.yml
+index 725f26a..1255d2c 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -15,20 +15,37 @@ services:
+       interval: 5s
+       retries: 10
+ 
++  redis:
++    image: redis:7-alpine
++    ports: ["6379:6379"]
++    healthcheck:
++      test: ["CMD", "redis-cli", "ping"]
++      interval: 5s
++      retries: 10
++
+   backend:
+     build: ./apps/backend
+     env_file: .env
++    # Same uid/gid as the host user, so the API can write to the bind-mounted storage folder.
++    user: "${UID:-1000}:${GID:-1000}"
+     environment:
+-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+-      AI_ENGINE_URL: http://ai-engine:8001
+-      DOCUMENT_ENGINE_URL: http://document-engine:8002
+-      STORAGE_PATH: /data/storage
++      ASPNETCORE_ENVIRONMENT: Development
++      ConnectionStrings__Database: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
++      ConnectionStrings__Cache: redis:6379
++      Evidences__DocumentEngine__BaseUrl: http://document-engine:8002
++      Analyses__AiEngine__BaseUrl: http://ai-engine:8001
++      Storage__RootPath: /data/storage
++      Cors__AllowedOrigins__0: http://localhost:3000
++      # Sign in with Google (apps/backend/docs/auth-google.md). The client id is public; no secret is needed.
++      Identity__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
++      Identity__TeamEmails__0: ${EVIDENTIA_TEAM_EMAILS:-}
++      Identity__DevSignIn__Enabled: ${EVIDENTIA_DEV_SIGN_IN:-false}
+     ports: ["8000:8000"]
+     volumes:
+-      - ./apps/backend:/app
+       - ./infrastructure/storage:/data/storage
+     depends_on:
+       postgres: { condition: service_healthy }
++      redis: { condition: service_healthy }
+       ai-engine: { condition: service_started }
+       document-engine: { condition: service_started }
+ 
+@@ -53,6 +70,7 @@ services:
+     build: ./apps/frontend
+     environment:
+       VITE_API_URL: ${VITE_API_URL}
++      VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+     ports: ["3000:3000"]
+     volumes:
+       - ./apps/frontend:/app
+diff --git a/docs/api.md b/docs/api.md
+index 4f00eec..b3fb764 100644
+--- a/docs/api.md
++++ b/docs/api.md
+@@ -2,4 +2,11 @@
+ 
+ Tabla de endpoints en el [README principal](../README.md#5-contratos-entre-módulos).
+ 
+-Cada servicio publica su documentación interactiva en `/docs` (Swagger de FastAPI). **Persona 3** mantiene este archivo con ejemplos de petición/respuesta.
++Cada servicio publica su documentación interactiva en `/docs`: Swagger (FastAPI) en los motores y Scalar en el backend, que además sirve el documento OpenAPI en `/openapi/v1.json`. **Persona 3** mantiene este archivo con ejemplos de petición/respuesta.
++
++## Backend: convenciones
++
++- JSON en **snake_case**, igual que `packages/contracts` (`case_id`, `created_at`; enums como `not_found`).
++- Errores en formato Problem Details con un array `errors[]` siempre presente; cada error trae `code`, `type` y `parameters`. Los textos ES/EN de cada `code` están en `GET /api/error-catalog`.
++- **Autenticación**: inicio de sesión con Google (`POST /api/auth/google`) y sesión por cookie httpOnly. Todo es privado salvo `/health`, `/docs`, `/api/error-catalog` y los endpoints de `auth`. Las peticiones POST, PUT, PATCH y DELETE llevan la cabecera `X-Evidentia-Client`. Guía completa, incluida la creación del cliente en Google Cloud: [`auth-google.md`](../apps/backend/docs/auth-google.md).
++- Tiempo real con SignalR en `/hubs/cases`: el cliente invoca `JoinCase(caseId)` y recibe cada `Event` en `ReceiveCaseEvent`. Detalle en [`apps/backend/README.md`](../apps/backend/README.md).
+diff --git a/docs/architecture.md b/docs/architecture.md
+index a4da582..dfa6402 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -6,13 +6,18 @@ Resumen en el [README principal](../README.md#2-arquitectura).
+ 
+ 1. El usuario crea un caso en el **frontend**.
+ 2. Sube evidencias → el **backend** guarda el archivo y lo envía al **Document Engine** (`POST /extract`).
+-3. El backend guarda la `Evidence` y emite `evidence.processed` por WebSocket.
++3. El backend guarda la `Evidence` y emite `evidence.processed` por SignalR.
+ 4. El usuario lanza el análisis → el backend llama al **AI Engine** (`POST /workflows/case-analysis`).
+ 5. Cada agente devuelve un `Analysis`; el backend lo guarda y emite `agent.completed`.
+ 6. El backend genera el informe PDF y emite `report.ready`.
+ 
+ ## Decisiones
+ 
+-- Almacenamiento local de archivos (`infrastructure/storage`) en lugar de S3, para ir rápido en el hackathon.
++- Archivos en disco local (`infrastructure/storage`) por defecto (`Storage:Provider=Local`). S3 ya está
++  implementado (`Storage:Provider=S3`), pero falta que `document-engine` lea las evidencias desde S3.
+ - Los motores no tienen estado ni acceso a la BD: solo el backend persiste.
+ - Los contratos JSON en `packages/contracts/` son la fuente de verdad.
++- Backend en .NET 10 como monolito modular (módulos `Identity`, `Cases`, `Evidences`, `Analyses`, `Reports`, un schema de PostgreSQL por módulo). Sin multitenancy: una sola base de datos.
++- Tiempo real con SignalR en lugar de WebSocket crudo: reconexión y grupos por caso incluidos, y Redis como backplane para poder levantar varias instancias del backend.
++- Redis también como caché distribuida del backend.
++- Inicio de sesión con Google (cualquier cuenta) y sesión por cookie httpOnly emitida por el backend, sin tokens en el navegador. Cada usuario ve solo sus casos y los que le compartieron; el equipo Evidentia ve, además, estadísticas agregadas. Guía en [`auth-google.md`](../apps/backend/docs/auth-google.md).

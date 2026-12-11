@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Evidentia.Modules.Analyses.Domain\Evidentia.Modules.Analyses.Domain.csproj" />
+    <ProjectReference Include="..\Evidentia.Modules.Analyses.PublicApi\Evidentia.Modules.Analyses.PublicApi.csproj" />
+    <!-- Synchronous reads of the case and its processed evidences (what the ai-engine receives). -->
+    <ProjectReference Include="..\..\Cases\Evidentia.Modules.Cases.PublicApi\Evidentia.Modules.Cases.PublicApi.csproj" />
+    <ProjectReference Include="..\..\Evidences\Evidentia.Modules.Evidences.PublicApi\Evidentia.Modules.Evidences.PublicApi.csproj" />
+    <ProjectReference Include="..\..\..\Common\Evidentia.Common.Application\Evidentia.Common.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Evidentia.Modules.Analyses.UnitTests" />
+  </ItemGroup>
+</Project>

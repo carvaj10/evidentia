@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>7c1d3b9e-4f2a-4e8b-9a61-5d0e2f7b8c34</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- MigrationExtensions and Program, used by the integration test host. -->
+    <InternalsVisibleTo Include="Evidentia.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AspNetCore.HealthChecks.UI.Client" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common\Evidentia.Common.Infrastructure\Evidentia.Common.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Common\Evidentia.Common.Presentation\Evidentia.Common.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\Evidentia.Modules.Identity.Infrastructure\Evidentia.Modules.Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Cases\Evidentia.Modules.Cases.Infrastructure\Evidentia.Modules.Cases.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Evidences\Evidentia.Modules.Evidences.Infrastructure\Evidentia.Modules.Evidences.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Analyses\Evidentia.Modules.Analyses.Infrastructure\Evidentia.Modules.Analyses.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Reports\Evidentia.Modules.Reports.Infrastructure\Evidentia.Modules.Reports.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="modules.*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

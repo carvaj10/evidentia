@@ -1,0 +1,11 @@
+{
+  "Identity": {
+    "Google": {
+      "ClientId": ""
+    },
+    "TeamEmails": [],
+    "DevSignIn": {
+      "Enabled": false
+    }
+  }
+}

@@ -1,3 +1,12 @@
-__pycache__
-.pytest_cache
-.venv
+**/bin/
+**/obj/
+**/TestResults/
+**/.vs/
+**/.idea/
+**/*.user
+tests/
+.claude/
+# Per-environment settings never go into an image (they may hold secrets): docker-compose.yml
+# mounts appsettings.Development.json, and deployments pass environment variables.
+**/appsettings.*.json
+**/.env
