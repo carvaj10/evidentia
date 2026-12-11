@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Evidentia.Common.Domain\Evidentia.Common.Domain.csproj" />
+  </ItemGroup>
+</Project>

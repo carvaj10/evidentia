@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What other modules may know about Evidences: integration events (IntegrationEvents/) and
+       synchronous read interfaces (IEvidencesApi), implemented in Evidentia.Modules.Evidences.Infrastructure. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Evidentia.Common.Application\Evidentia.Common.Application.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+{
+  "Evidences": {
+    "DocumentEngine": {
+      "BaseUrl": "http://localhost:8002",
+      "TimeoutSeconds": 120,
+      "ExtractOnUpload": true
+    }
+  }
+}

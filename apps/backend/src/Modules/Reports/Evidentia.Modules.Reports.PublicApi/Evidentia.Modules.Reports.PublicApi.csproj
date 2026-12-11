@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What other modules may know about Reports: integration events (IntegrationEvents/) and
+       synchronous read interfaces (IReportsApi), implemented in Evidentia.Modules.Reports.Infrastructure. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Evidentia.Common.Application\Evidentia.Common.Application.csproj" />
+  </ItemGroup>
+</Project>
