@@ -69,10 +69,9 @@ Los motores y el frontend se levantan con el compose de la raíz. Usa `--no-deps
 docker compose up -d --no-deps ai-engine document-engine frontend
 ```
 
-El `docker-compose.yml` de la raíz, la CI y el `Makefile` todavía describen el backend en Python.
-Lo que necesitan está propuesto en
-[`docs/cambios-fuera-del-backend/`](docs/cambios-fuera-del-backend/README.md), para quien mantiene
-esos archivos.
+El `docker-compose.yml` de la raíz, la CI y el `Makefile` ya ejecutan este backend (PR #2). Lo que
+el backend necesita fuera de `apps/backend` se propone en
+[`docs/cambios-fuera-del-backend/`](docs/cambios-fuera-del-backend/README.md).
 
 ## Configuración
 
@@ -358,9 +357,10 @@ y enviar `{"credential": "dev:tu@correo.com"}`.
 Estados: `uploaded` → `processing` → `processed` | `failed`.
 
 La extracción llama a `POST {Evidences:DocumentEngine:BaseUrl}/extract` con la ruta relativa del
-archivo, y el motor lo lee del volumen compartido. Ese endpoint del motor y los campos nuevos del
-contrato están propuestos en [`docs/cambios-fuera-del-backend/`](docs/cambios-fuera-del-backend/README.md).
-Mientras el motor no lo tenga, las evidencias terminan en `failed` con
+archivo, y el motor lo lee del volumen compartido. El contrato es
+`packages/contracts/extraction.schema.json`, y lo que le falta al motor está en
+[`docs/cambios-fuera-del-backend/`](docs/cambios-fuera-del-backend/README.md). Mientras el motor no
+lo tenga, las evidencias terminan en `failed` con
 `Evidences.DocumentEngineUnavailable`. Para que se queden en `uploaded`, pon
 `"ExtractOnUpload": false` en tu `appsettings.Development.json`.
 
@@ -405,19 +405,20 @@ Estados de una corrida: `queued` → `running` → `completed` | `failed`. Aviso
   queda `running` sin moverse. Tras 30 minutos sin avanzar, el siguiente «Analizar» la cierra como
   `failed` (`Analyses.Abandoned`) y empieza otra.
 
-Los endpoints del ai-engine y los campos nuevos del contrato están propuestos en
+Lo que el backend envía al ai-engine es `packages/contracts/analysis-request.schema.json`. Los
+endpoints que le faltan al motor están en
 [`docs/cambios-fuera-del-backend/`](docs/cambios-fuera-del-backend/README.md). Mientras el motor no
 los tenga, las corridas terminan en `failed` con `Analyses.AiEngineUnavailable`.
 
 ## Pendiente
 
 - **Invitaciones**: todavía no se puede retirar una invitación ni transferir un caso.
-- **`document-engine`**: le falta `POST /extract` (propuesto en `docs/cambios-fuera-del-backend/`).
-- **`ai-engine`**: le faltan `POST /agents/{agent}/run` y `POST /workflows/case-analysis`
-  (propuestos en `docs/cambios-fuera-del-backend/`).
-- **Contrato**: `evidence.deleted`, `evidence.analyzed`, `analysis.completed`, `analysis.failed` y
-  los campos nuevos de `analysis.schema.json` esperan el PR de contratos. Mientras tanto, la API ya
-  los envía.
+- **`document-engine`**: le falta `POST /extract` (ver `docs/cambios-fuera-del-backend/`).
+- **`ai-engine`**: le faltan `POST /agents/{agent}/run` y `POST /workflows/case-analysis` (ver
+  `docs/cambios-fuera-del-backend/`).
+- **Campos nuevos de la evidencia**: `evidence.schema.json` ya tiene `pages[]`, `content_type`,
+  `size_bytes`, `failure_code`, `created_at` y `updated_at`. El backend los guarda, pero la API
+  todavía no los envía.
 - **Extracción que se queda en `processing`**: si el trabajo en segundo plano muere después de
   agotar sus reintentos, la evidencia no se puede reintentar ni borrar. Falta la misma salida por
   tiempo que ya tienen las corridas de análisis.

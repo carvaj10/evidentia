@@ -14,11 +14,9 @@ con `ICaseEventPublisher` **después** de guardar.
 
 Revisa `CaseEventTypes` (`Common.Application/Realtime`) y `packages/contracts/event.schema.json`.
 
-- **Existe** (`evidence.uploaded`, `evidence.processed`, `evidence.failed`, `agent.started`,
-  `agent.progress`, `agent.completed`, `report.ready`): sigue al paso 2.
-- **Propuesto** (`evidence.deleted`, `evidence.analyzed`, `analysis.completed`, `analysis.failed`): ya está en
-  `CaseEventTypes` y en el parche de `docs/cambios-fuera-del-backend/contratos.patch`, a la espera
-  del PR de contratos. Se puede usar.
+- **Existe** (`evidence.uploaded`, `evidence.processed`, `evidence.failed`, `evidence.deleted`,
+  `agent.started`, `agent.progress`, `agent.completed`, `evidence.analyzed`, `analysis.completed`,
+  `analysis.failed`, `report.ready`): sigue al paso 2.
 - **No existe**: es un **cambio de contrato**. Para y avisa al usuario: el schema se actualiza
   primero, en su propio PR aprobado por todo el equipo. Solo después se agrega la constante a
   `CaseEventTypes`, con el mismo string exacto.

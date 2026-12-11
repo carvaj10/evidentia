@@ -10,8 +10,8 @@ using Polly;
 
 namespace Evidentia.Modules.Evidences.Infrastructure.DocumentEngine;
 
-// Typed client of POST {Evidences:DocumentEngine:BaseUrl}/extract (extraction.schema.json, proposed
-// in docs/cambios-fuera-del-backend). The resilience pipeline (EvidencesModule) already retries
+// Typed client of POST {Evidences:DocumentEngine:BaseUrl}/extract (packages/contracts/
+// extraction.schema.json). The resilience pipeline (EvidencesModule) already retries
 // transient errors, so whatever reaches this code is final for this run. Never logs file names or
 // extracted text: they may hold personal data.
 internal sealed partial class DocumentEngineClient(HttpClient httpClient, ILogger<DocumentEngineClient> logger)

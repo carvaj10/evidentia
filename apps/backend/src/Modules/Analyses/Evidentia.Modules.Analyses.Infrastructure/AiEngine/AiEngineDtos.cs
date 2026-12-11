@@ -1,6 +1,6 @@
 namespace Evidentia.Modules.Analyses.Infrastructure.AiEngine;
 
-// analysis-request.schema.json (proposed in docs/cambios-fuera-del-backend), snake_case on the wire.
+// packages/contracts/analysis-request.schema.json, snake_case on the wire.
 internal sealed record AnalysisRequestDto(string Scope, CaseDto Case, IReadOnlyList<EvidenceDto> Evidences);
 
 internal sealed record CaseDto(

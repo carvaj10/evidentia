@@ -10,9 +10,6 @@ public static class CaseEventTypes
     public const string AgentStarted = "agent.started";
     public const string AgentProgress = "agent.progress";
     public const string AgentCompleted = "agent.completed";
-
-    // Proposed in docs/cambios-fuera-del-backend/contratos.patch (event.schema.json), pending the
-    // team's approval.
     public const string EvidenceDeleted = "evidence.deleted";
     public const string EvidenceAnalyzed = "evidence.analyzed";
     public const string AnalysisCompleted = "analysis.completed";

@@ -75,14 +75,13 @@ public sealed class EvidenceProcessedDomainEventHandler(ICaseEventPublisher case
 | `evidence.uploaded` | se subió una evidencia | `evidence_id` |
 | `evidence.processed` | el motor extrajo su texto | `evidence_id`, `pages` |
 | `evidence.failed` | la extracción falló | `evidence_id`, `error_code` |
-| `evidence.deleted` (propuesto) | se borró una evidencia | `evidence_id` |
+| `evidence.deleted` | se borró una evidencia | `evidence_id` |
 | `agent.progress` | una corrida de análisis avanzó | `run_id`, `step` (`documents` o `case`), `done`, `total` (documentos) |
-| `evidence.analyzed` (propuesto) | una evidencia tiene su análisis | `analysis_id`, `evidence_id` |
-| `analysis.completed` (propuesto) | la corrida terminó | `run_id` |
-| `analysis.failed` (propuesto) | la corrida falló | `run_id`, `error_code` |
+| `evidence.analyzed` | una evidencia tiene su análisis | `analysis_id`, `evidence_id` |
+| `analysis.completed` | la corrida terminó | `run_id` |
+| `analysis.failed` | la corrida falló | `run_id`, `error_code` |
 
-Los tipos «propuestos» están en `CaseEventTypes` antes que en el contrato: esperan el PR de
-`docs/cambios-fuera-del-backend/contratos.patch`.
+`agent.started`, `agent.completed` y `report.ready` están en el contrato, pero todavía no se emiten.
 
 ## Agregar un tipo de evento
 
