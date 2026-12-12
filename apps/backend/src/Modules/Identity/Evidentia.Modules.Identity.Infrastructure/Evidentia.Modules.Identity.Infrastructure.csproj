@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Google.Apis.Auth" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Evidentia.Modules.Identity.Application\Evidentia.Modules.Identity.Application.csproj" />
+    <ProjectReference Include="..\Evidentia.Modules.Identity.Presentation\Evidentia.Modules.Identity.Presentation.csproj" />
+    <ProjectReference Include="..\..\..\Common\Evidentia.Common.Infrastructure\Evidentia.Common.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Evidentia.Modules.Identity.UnitTests" />
+    <InternalsVisibleTo Include="Evidentia.IntegrationTests" />
+  </ItemGroup>
+</Project>

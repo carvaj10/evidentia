@@ -1,0 +1,66 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="NuGet.Config" />
+    <File Path="Dockerfile" />
+    <File Path="dotnet-tools.json" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/src/API/">
+    <Project Path="src/API/Evidentia.Api/Evidentia.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Common/">
+    <Project Path="src/Common/Evidentia.Common.Application/Evidentia.Common.Application.csproj" />
+    <Project Path="src/Common/Evidentia.Common.Domain/Evidentia.Common.Domain.csproj" />
+    <Project Path="src/Common/Evidentia.Common.Infrastructure/Evidentia.Common.Infrastructure.csproj" />
+    <Project Path="src/Common/Evidentia.Common.Presentation/Evidentia.Common.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/Evidentia.Modules.Identity.Application/Evidentia.Modules.Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/Evidentia.Modules.Identity.Domain/Evidentia.Modules.Identity.Domain.csproj" />
+    <Project Path="src/Modules/Identity/Evidentia.Modules.Identity.Infrastructure/Evidentia.Modules.Identity.Infrastructure.csproj" />
+    <Project Path="src/Modules/Identity/Evidentia.Modules.Identity.Presentation/Evidentia.Modules.Identity.Presentation.csproj" />
+    <Project Path="src/Modules/Identity/Evidentia.Modules.Identity.PublicApi/Evidentia.Modules.Identity.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Cases/">
+    <Project Path="src/Modules/Cases/Evidentia.Modules.Cases.Application/Evidentia.Modules.Cases.Application.csproj" />
+    <Project Path="src/Modules/Cases/Evidentia.Modules.Cases.Domain/Evidentia.Modules.Cases.Domain.csproj" />
+    <Project Path="src/Modules/Cases/Evidentia.Modules.Cases.Infrastructure/Evidentia.Modules.Cases.Infrastructure.csproj" />
+    <Project Path="src/Modules/Cases/Evidentia.Modules.Cases.Presentation/Evidentia.Modules.Cases.Presentation.csproj" />
+    <Project Path="src/Modules/Cases/Evidentia.Modules.Cases.PublicApi/Evidentia.Modules.Cases.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Evidences/">
+    <Project Path="src/Modules/Evidences/Evidentia.Modules.Evidences.Application/Evidentia.Modules.Evidences.Application.csproj" />
+    <Project Path="src/Modules/Evidences/Evidentia.Modules.Evidences.Domain/Evidentia.Modules.Evidences.Domain.csproj" />
+    <Project Path="src/Modules/Evidences/Evidentia.Modules.Evidences.Infrastructure/Evidentia.Modules.Evidences.Infrastructure.csproj" />
+    <Project Path="src/Modules/Evidences/Evidentia.Modules.Evidences.Presentation/Evidentia.Modules.Evidences.Presentation.csproj" />
+    <Project Path="src/Modules/Evidences/Evidentia.Modules.Evidences.PublicApi/Evidentia.Modules.Evidences.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Analyses/">
+    <Project Path="src/Modules/Analyses/Evidentia.Modules.Analyses.Application/Evidentia.Modules.Analyses.Application.csproj" />
+    <Project Path="src/Modules/Analyses/Evidentia.Modules.Analyses.Domain/Evidentia.Modules.Analyses.Domain.csproj" />
+    <Project Path="src/Modules/Analyses/Evidentia.Modules.Analyses.Infrastructure/Evidentia.Modules.Analyses.Infrastructure.csproj" />
+    <Project Path="src/Modules/Analyses/Evidentia.Modules.Analyses.Presentation/Evidentia.Modules.Analyses.Presentation.csproj" />
+    <Project Path="src/Modules/Analyses/Evidentia.Modules.Analyses.PublicApi/Evidentia.Modules.Analyses.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Reports/">
+    <Project Path="src/Modules/Reports/Evidentia.Modules.Reports.Application/Evidentia.Modules.Reports.Application.csproj" />
+    <Project Path="src/Modules/Reports/Evidentia.Modules.Reports.Domain/Evidentia.Modules.Reports.Domain.csproj" />
+    <Project Path="src/Modules/Reports/Evidentia.Modules.Reports.Infrastructure/Evidentia.Modules.Reports.Infrastructure.csproj" />
+    <Project Path="src/Modules/Reports/Evidentia.Modules.Reports.Presentation/Evidentia.Modules.Reports.Presentation.csproj" />
+    <Project Path="src/Modules/Reports/Evidentia.Modules.Reports.PublicApi/Evidentia.Modules.Reports.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <File Path="tests/Directory.Build.props" />
+    <Project Path="tests/Evidentia.Common.UnitTests/Evidentia.Common.UnitTests.csproj" />
+    <Project Path="tests/Evidentia.IntegrationTests/Evidentia.IntegrationTests.csproj" />
+    <Project Path="tests/Evidentia.Modules.Cases.UnitTests/Evidentia.Modules.Cases.UnitTests.csproj" />
+    <Project Path="tests/Evidentia.Modules.Analyses.UnitTests/Evidentia.Modules.Analyses.UnitTests.csproj" />
+    <Project Path="tests/Evidentia.Modules.Evidences.UnitTests/Evidentia.Modules.Evidences.UnitTests.csproj" />
+    <Project Path="tests/Evidentia.Modules.Identity.UnitTests/Evidentia.Modules.Identity.UnitTests.csproj" />
+  </Folder>
+</Solution>

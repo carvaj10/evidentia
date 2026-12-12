@@ -1,0 +1,65 @@
+# Evidentia backend (.NET) with its own PostgreSQL and Redis. Run from apps/backend:
+#   docker compose up -d --build
+# The engines (ai-engine, document-engine) and the frontend run from the monorepo's
+# docker-compose.yml; the API reaches the engines through the host ports 8001/8002.
+# Host ports can be changed with BACKEND_PORT, POSTGRES_PORT and REDIS_PORT.
+name: evidentia-backend
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-evidentia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-evidentia}
+      POSTGRES_DB: ${POSTGRES_DB:-evidentia}
+    # Only on localhost: the database is not exposed to the network, and the port does not clash
+    # with a tunnel listening on another interface (e.g. 172.17.0.1:5432). The API reaches it
+    # through the compose network (postgres:5432).
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["${REDIS_PORT:-6379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    # Same uid/gid as the host user, so the API can write to the bind-mounted storage folder.
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # Only what differs inside the container. Everything else (Google, AWS, CORS) comes from
+      # the appsettings.Development.json mounted below: an empty variable here would override it.
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=${POSTGRES_DB:-evidentia};Username=${POSTGRES_USER:-evidentia};Password=${POSTGRES_PASSWORD:-evidentia}
+      ConnectionStrings__Cache: redis:6379
+      Evidences__DocumentEngine__BaseUrl: http://host.docker.internal:8002
+      Analyses__AiEngine__BaseUrl: http://host.docker.internal:8001
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports: ["${BACKEND_PORT:-8000}:8000"]
+    volumes:
+      # Your local settings (not in the repository, nor in the image: .dockerignore). Fails if the
+      # file does not exist instead of creating a folder in its place - see README, "Configuración".
+      - type: bind
+        source: ./src/API/Evidentia.Api/appsettings.Development.json
+        target: /app/appsettings.Development.json
+        read_only: true
+        bind:
+          create_host_path: false
+      # Shared with document-engine, which reads the evidence files from the same folder.
+      - ../../infrastructure/storage:/data/storage
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:

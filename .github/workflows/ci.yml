@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [apps/backend, services/ai-engine, services/document-engine]
+        service: [services/ai-engine, services/document-engine]
     defaults:
       run:
         working-directory: ${{ matrix.service }}
@@ -21,6 +21,21 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pytest
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: apps/backend/global.json
+      - run: dotnet restore Evidentia.slnx
+      - run: dotnet build Evidentia.slnx --no-restore -c Release
+      # Unit + integration tests (Testcontainers starts PostgreSQL and Redis on the runner's Docker).
+      - run: dotnet test Evidentia.slnx --no-build -c Release
 
   frontend:
     runs-on: ubuntu-latest

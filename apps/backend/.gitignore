@@ -1,0 +1,20 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+.idea/
+
+# Wolverine handler code written by `codegen write` (Docker build only)
+**/Internal/Generated/
+
+# Per-environment settings stay out of the repository: they hold secrets and values of each
+# deployment. appsettings.json (versioned) lists every field; copy it to
+# appsettings.{Environment}.json and fill it in (README, "Configuración").
+**/appsettings.*.json
+modules.*.Local.json
+
+# Local overrides for docker-compose.yml (ports, credentials)
+.env

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "extraction.schema.json",
+  "title": "Extraction",
+  "description": "POST /extract del document-engine. El backend pide extraer el texto de una evidencia que ya está en el storage compartido. Respuestas: 200 con response; 400, 413, 415 o 422 si el archivo no se puede leer (corrupto, cifrado, formato no soportado: no se reintenta); 5xx si el fallo es temporal (se reintenta).",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "required": ["evidence_id", "case_id", "storage_path", "type", "content_type"],
+      "properties": {
+        "evidence_id": { "type": "string", "format": "uuid" },
+        "case_id": { "type": "string", "format": "uuid" },
+        "storage_path": {
+          "type": "string",
+          "description": "Ruta relativa a la raíz del storage compartido (STORAGE_PATH), con '/'. Ejemplo: cases/{case_id}/evidences/{evidence_id}.pdf"
+        },
+        "type": { "$ref": "evidence.schema.json#/properties/type" },
+        "content_type": { "type": "string" }
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": ["pages"],
+      "properties": {
+        "pages": { "$ref": "evidence.schema.json#/properties/pages" },
+        "metadata": { "$ref": "evidence.schema.json#/properties/metadata" },
+        "facts": { "$ref": "evidence.schema.json#/properties/facts" }
+      }
+    }
+  }
+}

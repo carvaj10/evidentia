@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Evidentia.Modules.Identity.Domain\Evidentia.Modules.Identity.Domain.csproj" />
+    <ProjectReference Include="..\Evidentia.Modules.Identity.PublicApi\Evidentia.Modules.Identity.PublicApi.csproj" />
+    <ProjectReference Include="..\..\..\Common\Evidentia.Common.Application\Evidentia.Common.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Evidentia.Modules.Identity.UnitTests" />
+  </ItemGroup>
+</Project>

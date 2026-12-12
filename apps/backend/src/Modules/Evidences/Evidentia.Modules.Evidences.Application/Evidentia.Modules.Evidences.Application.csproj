@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Evidentia.Modules.Evidences.Domain\Evidentia.Modules.Evidences.Domain.csproj" />
+    <ProjectReference Include="..\Evidentia.Modules.Evidences.PublicApi\Evidentia.Modules.Evidences.PublicApi.csproj" />
+    <!-- Deleting an evidence: who owns the case, and whether it is being analyzed. -->
+    <ProjectReference Include="..\..\Cases\Evidentia.Modules.Cases.PublicApi\Evidentia.Modules.Cases.PublicApi.csproj" />
+    <ProjectReference Include="..\..\Analyses\Evidentia.Modules.Analyses.PublicApi\Evidentia.Modules.Analyses.PublicApi.csproj" />
+    <ProjectReference Include="..\..\..\Common\Evidentia.Common.Application\Evidentia.Common.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Evidentia.Modules.Evidences.UnitTests" />
+  </ItemGroup>
+</Project>

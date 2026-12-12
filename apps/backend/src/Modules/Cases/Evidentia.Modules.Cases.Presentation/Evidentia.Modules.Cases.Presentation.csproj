@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Evidentia.Modules.Cases.Application\Evidentia.Modules.Cases.Application.csproj" />
+    <ProjectReference Include="..\..\..\Common\Evidentia.Common.Presentation\Evidentia.Common.Presentation.csproj" />
+  </ItemGroup>
+</Project>

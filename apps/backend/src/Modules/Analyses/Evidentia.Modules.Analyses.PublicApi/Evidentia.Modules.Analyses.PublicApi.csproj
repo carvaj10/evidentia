@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What other modules may know about Analyses: integration events (IntegrationEvents/) and
+       synchronous read interfaces (IAnalysesApi), implemented in Evidentia.Modules.Analyses.Infrastructure. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Evidentia.Common.Application\Evidentia.Common.Application.csproj" />
+  </ItemGroup>
+</Project>

@@ -10,10 +10,28 @@
     "case_id": { "type": "string", "format": "uuid" },
     "type": { "enum": ["pdf", "image", "whatsapp", "document", "receipt"] },
     "file_name": { "type": "string" },
+    "content_type": { "type": "string", "description": "Tipo MIME del archivo original, deducido de su extensión." },
+    "size_bytes": { "type": "integer", "minimum": 0 },
     "storage_path": { "type": "string" },
     "sha256": { "type": "string", "description": "Hash del archivo original (integridad)." },
     "status": { "enum": ["uploaded", "processing", "processed", "failed"] },
+    "failure_code": {
+      "type": "string",
+      "description": "Código del catálogo de errores cuando status = failed (p. ej. Evidences.ExtractionFailed)."
+    },
     "extracted_text": { "type": "string" },
+    "pages": {
+      "type": "array",
+      "description": "Texto extraído por página, para citar con precisión. PDF: una por página; imagen: una; chat: un bloque de mensajes por página.",
+      "items": {
+        "type": "object",
+        "required": ["number", "text"],
+        "properties": {
+          "number": { "type": "integer", "minimum": 1 },
+          "text": { "type": "string" }
+        }
+      }
+    },
     "metadata": {
       "type": "object",
       "properties": {
@@ -34,9 +52,13 @@
           "kind": { "enum": ["date", "amount", "party", "message", "clause", "other"] },
           "value": { "type": "string" },
           "timestamp": { "type": "string", "format": "date-time" },
-          "source_ref": { "type": "string", "description": "Página, línea o id de mensaje." }
+          "source_ref": { "type": "string", "description": "Página, línea o id de mensaje." },
+          "page": { "type": "integer", "minimum": 1, "description": "Número de la página de pages[] donde está el dato." },
+          "quote": { "type": "string", "description": "Fragmento exacto de esa página que respalda el dato." }
         }
       }
-    }
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" }
   }
 }
