@@ -55,7 +55,7 @@ export function CreateCaseModal({ open, onClose, onSubmit }: CreateCaseModalProp
     <Modal
       open={open}
       title="Nuevo caso"
-      description="Define los datos básicos del expediente. Podrás editarlos más adelante."
+      description="Ponle un nombre y cuéntanos qué pasó con tus palabras. Podrás cambiarlo después."
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="space-y-4">

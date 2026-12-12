@@ -98,6 +98,7 @@ interface BackendAnalysisItem {
   stale?: boolean;
   is_stale?: boolean;
   summary?: string | null;
+  confidence?: number | null;
   findings?: BackendFinding[];
   contradictions?: BackendContradiction[];
   timeline?: BackendTimelineEvent[];
@@ -417,6 +418,7 @@ function normalizeExistingAnalysisResponse(raw: AnalysisResponse): AnalysisRespo
       : [],
     contradictions: Array.isArray(raw.contradictions) ? raw.contradictions : [],
     missing_evidences: Array.isArray(raw.missing_evidences) ? raw.missing_evidences : [],
+    overview: raw.overview ?? null,
   };
 }
 
@@ -473,7 +475,8 @@ function adaptBackendAnalyses(caseId: string, payload: BackendAnalysesPayload): 
       asString(ev.summary) ||
       asString(ev.title, `Evento cronológico ${idx + 1}`);
     const saved = localReview.facts[id];
-    const status: FactStatus = saved?.status ?? ev.status ?? 'proposed';
+    // Facts start approved: people only flag the ones that are wrong instead of approving each one.
+    const status: FactStatus = saved?.status ?? ev.status ?? 'approved';
     return {
       id,
       case_id: caseId,
@@ -796,6 +799,13 @@ function adaptBackendAnalyses(caseId: string, payload: BackendAnalysesPayload): 
     facts,
     contradictions,
     missing_evidences: missingEvidences,
+    overview: reporter?.summary
+      ? {
+          summary: reporter.summary,
+          confidence: auditor?.confidence ?? reporter.confidence ?? null,
+          next_step: negotiator?.summary ?? null,
+        }
+      : null,
   };
 }
 

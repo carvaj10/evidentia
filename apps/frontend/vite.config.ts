@@ -9,9 +9,6 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
-    build: {
-      assetsInlineLimit: 65536,
-    },
     server: {
       host: true,
       port: 3000,

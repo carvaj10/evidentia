@@ -106,12 +106,12 @@ export function CaseListView({
             className="block h-16 w-16 scale-[1.28] object-cover"
           />
         </div>
-        <p className="label-micro relative z-10 mb-2">Expedientes · Evidentia</p>
+        <p className="label-micro relative z-10 mb-2">Evidentia</p>
         <h1 className="font-display text-platinum relative z-10 text-[24px] font-semibold leading-[1.2]">
           Aún no tienes casos
         </h1>
         <p className="relative z-10 mt-2.5 max-w-[34ch] text-sm leading-relaxed text-ink-secondary">
-          Crea tu primer expediente para incorporar folios, contrastar pruebas y emitir informes.
+          Cuéntanos qué pasó y sube tus pruebas: contrato, chats de WhatsApp, recibos o cartas. La IA encuentra lo que no cuadra y te arma el informe.
         </p>
         <div className="relative z-10 mt-6">
           <Button variant="primary" onClick={onCreateCase}>
@@ -137,7 +137,7 @@ export function CaseListView({
           id="cases-heading"
           className="font-display text-platinum text-[24px] font-semibold"
         >
-          Expedientes
+          Mis casos
         </h1>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -207,7 +207,7 @@ export function CaseListView({
                   <th className="py-3 pr-4 pl-5 font-medium">Expediente</th>
                   <th className="py-3 pr-4 font-medium">Referencia</th>
                   <th className="py-3 pr-4 font-medium">Estado</th>
-                  <th className="py-3 pr-4 font-medium">Avance</th>
+                  <th className="py-3 pr-4 font-medium">Pruebas</th>
                   <th className="py-3 pr-5 text-right font-medium">Actualizado</th>
                 </tr>
               </thead>
@@ -242,8 +242,7 @@ export function CaseListView({
                       </Badge>
                     </td>
                     <td className="py-3.5 pr-4 text-xs text-ink-secondary tabular-nums">
-                      {item.folio_count} folios · {item.approved_facts_count}/{item.total_facts_count}{' '}
-                      hechos
+                      {item.folio_count > 0 ? `${item.folio_count} documentos` : 'Ver caso'}
                     </td>
                     <td className="py-3.5 pr-5 text-right text-xs text-ink-muted tabular-nums">
                       <span className="inline-flex items-center justify-end gap-1.5">
@@ -279,10 +278,7 @@ export function CaseListView({
                       {item.counterparty ? (
                         <span className="text-ink-secondary">{item.counterparty}</span>
                       ) : null}
-                      <span>{item.folio_count} folios</span>
-                      <span>
-                        {item.approved_facts_count}/{item.total_facts_count} hechos
-                      </span>
+                      {item.folio_count > 0 ? <span>{item.folio_count} documentos</span> : null}
                     </div>
                   </div>
                   <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />

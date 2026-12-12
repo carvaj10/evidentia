@@ -11,6 +11,7 @@ import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { AgentsTaskList } from './AgentsTaskList';
+import { CaseOverviewCard } from './CaseOverviewCard';
 import { ContradictionsPanel } from './ContradictionsPanel';
 import { FactsPanel } from './FactsPanel';
 import { FinalReviewPanel } from './FinalReviewPanel';
@@ -164,17 +165,17 @@ export function CaseWorkspaceView({
   }
 
   const tabs: Array<{ key: CaseTabKey; label: string; count?: number; alert?: boolean }> = [
-    { key: 'facts', label: 'Hechos', count: analysis?.facts.length ?? 0 },
-    { key: 'folios', label: 'Folios', count: folios.length },
+    { key: 'facts', label: 'Qué pasó', count: analysis?.facts.length ?? 0 },
+    { key: 'folios', label: 'Documentos', count: folios.length },
     {
       key: 'contradictions',
-      label: 'Contradicciones',
+      label: 'No cuadra',
       count: openContradictionsCount,
       alert: openContradictionsCount > 0,
     },
-    { key: 'missing', label: 'Faltantes', count: pendingMissingCount },
-    { key: 'agents', label: 'Agentes' },
-    { key: 'review', label: 'Revisión final' },
+    { key: 'missing', label: 'Te falta', count: pendingMissingCount },
+    { key: 'agents', label: 'Análisis con IA' },
+    { key: 'review', label: 'Revisar y enviar' },
   ];
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -382,8 +383,19 @@ export function CaseWorkspaceView({
             </div>
           ) : null}
 
+          {activeTab === 'facts' && analysis?.overview ? (
+            <CaseOverviewCard
+              overview={analysis.overview}
+              factsCount={analysis.facts.length}
+              contradictionsCount={openContradictionsCount}
+              missingCount={pendingMissingCount}
+              onTabChange={onTabChange}
+              onOpenReport={onOpenReport}
+            />
+          ) : null}
+
           <nav
-            aria-label="Secciones del expediente"
+            aria-label="Secciones del caso"
             className="mask-fade-right no-scrollbar -mx-4 overflow-x-auto border-b border-border px-4 sm:-mx-8 sm:px-8 lg:hidden"
           >
             <div role="tablist" className="flex min-w-max items-center gap-5 pr-8">

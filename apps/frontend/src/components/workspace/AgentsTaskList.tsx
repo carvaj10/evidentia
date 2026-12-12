@@ -29,11 +29,11 @@ const STATUS_TONE: Record<AgentStatus, BadgeTone> = {
 };
 
 const TARGET_LABEL: Record<CaseTabKey | 'report', string> = {
-  folios: 'Folios',
-  facts: 'Hechos',
-  contradictions: 'Contradicciones',
-  missing: 'Faltantes',
-  agents: 'Agentes',
+  folios: 'Documentos',
+  facts: 'Qué pasó',
+  contradictions: 'No cuadra',
+  missing: 'Te falta',
+  agents: 'Análisis con IA',
   review: 'Revisión',
   report: 'Informe',
 };
@@ -102,7 +102,7 @@ export function AgentsTaskList({
             onClick={() => void onRunAnalysis()}
           >
             <Play className="h-3.5 w-3.5" aria-hidden="true" />
-            {running ? 'Ejecutando…' : 'Ejecutar análisis'}
+            {running ? 'Ejecutando…' : 'Analizar mis pruebas con IA'}
           </Button>
         </div>
       </div>

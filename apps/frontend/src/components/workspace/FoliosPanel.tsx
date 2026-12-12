@@ -403,9 +403,9 @@ export function FoliosPanel({
 
       {folios.length === 0 ? (
         <div className="border-t border-border py-10">
-          <h2 className="text-sm font-medium text-ink">Sin folios</h2>
+          <h2 className="text-sm font-medium text-ink">Sube tus pruebas</h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Arrastra archivos o usa Subir evidencia para incorporar el primer folio.
+            Arrastra aquí el contrato, capturas o chats de WhatsApp, recibos, fotos o cartas. Leemos PDF, imágenes, Word y el .txt que exporta WhatsApp.
           </p>
         </div>
       ) : filtered.length === 0 ? (
