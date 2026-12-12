@@ -427,15 +427,29 @@ function adaptBackendAnalyses(caseId: string, payload: BackendAnalysesPayload): 
 
   const docItems = items.filter((it) => it.scope === 'document');
   const caseItems = items.filter((it) => it.scope !== 'document');
+  // The case-wide run already consolidates every document; mixing in the per-document
+  // analyses would repeat the same facts, contradictions and gaps. Fall back to them only
+  // while no case analysis exists yet.
+  const findingSources = caseItems.length > 0 ? caseItems : docItems;
   const byAgent = new Map<string, BackendAnalysisItem>();
   for (const item of caseItems) {
     const key = asString(item.agent ?? item.agent_name).toLowerCase();
     if (key) byAgent.set(key, item);
   }
+  // Several case agents restate the same list (the reporter repeats the investigator's
+  // timeline, every agent adds gaps), so each section reads from the agent that owns it.
+  const ownedBy = (field: 'timeline' | 'contradictions' | 'gaps', agents: string[]) => {
+    for (const agent of agents) {
+      const item = byAgent.get(agent);
+      const list = item?.[field];
+      if (item && Array.isArray(list) && list.length > 0) return [item];
+    }
+    return findingSources;
+  };
 
   // 1. Timeline -> Facts (merge across all items and sort chronologically by timestamp)
   const rawTimeline: Array<{ item: BackendAnalysisItem; ev: BackendTimelineEvent }> = [];
-  for (const item of items) {
+  for (const item of ownedBy('timeline', ['reporter', 'investigator'])) {
     if (Array.isArray(item.timeline)) {
       for (const ev of item.timeline) {
         if (ev && typeof ev === 'object') rawTimeline.push({ item, ev });
@@ -514,7 +528,7 @@ function adaptBackendAnalyses(caseId: string, payload: BackendAnalysesPayload): 
 
   // 2. Contradictions (statement_a / statement_b + explanation from verifier and other agents)
   const contradictions: Contradiction[] = [];
-  for (const item of items) {
+  for (const item of ownedBy('contradictions', ['verifier'])) {
     if (!Array.isArray(item.contradictions)) continue;
     for (const rawCon of item.contradictions) {
       const idx = contradictions.length + 1;
@@ -570,7 +584,7 @@ function adaptBackendAnalyses(caseId: string, payload: BackendAnalysesPayload): 
 
   // 3. Gaps -> Missing Evidences
   const missingEvidences: MissingEvidenceItem[] = [];
-  for (const item of items) {
+  for (const item of ownedBy('gaps', ['auditor'])) {
     if (!Array.isArray(item.gaps)) continue;
     for (const rawGap of item.gaps) {
       const idx = missingEvidences.length + 1;
