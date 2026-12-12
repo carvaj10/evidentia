@@ -161,6 +161,14 @@ export interface AnalysisResponse {
   facts: Fact[];
   contradictions: Contradiction[];
   missing_evidences: MissingEvidenceItem[];
+  /** Plain-language verdict built from the case-wide agents; null until a case analysis exists. */
+  overview: CaseOverview | null;
+}
+
+export interface CaseOverview {
+  summary: string;
+  confidence: number | null;
+  next_step: string | null;
 }
 
 export interface ClaimReportSection {

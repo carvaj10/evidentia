@@ -469,6 +469,9 @@ export function AppShell({
             {children}
           </main>
         )}
+        <p className="border-t border-border px-4 py-3 text-center text-[11px] text-ink-muted sm:px-8">
+          Evidentia ordena y analiza tus pruebas con IA. No reemplaza la asesoría de un abogado. Puedes borrar tus documentos y casos cuando quieras.
+        </p>
       </div>
     </div>
   );

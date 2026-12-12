@@ -147,7 +147,7 @@ function ActiveCaseController({
     setActiveCitation(citation ?? null);
   }, []);
 
-  const caseTitle = workspace.caseDetail?.title ?? 'Expediente';
+  const caseTitle = workspace.caseDetail?.title ?? 'Caso';
   const totalFacts = workspace.analysis?.facts.length ?? 0;
   const approvedFacts =
     workspace.analysis?.facts.filter((f) => f.status === 'approved').length ?? 0;
@@ -181,7 +181,7 @@ function ActiveCaseController({
     return [
       {
         key: 'facts',
-        label: 'Hechos',
+        label: 'Qué pasó',
         shortcut: '1',
         group: 'expediente',
         icon: <ListChecks className="h-[15px] w-[15px]" strokeWidth={1.65} />,
@@ -191,7 +191,7 @@ function ActiveCaseController({
       },
       {
         key: 'folios',
-        label: 'Folios',
+        label: 'Documentos',
         shortcut: '2',
         group: 'expediente',
         icon: <Files className="h-[15px] w-[15px]" strokeWidth={1.65} />,
@@ -201,7 +201,7 @@ function ActiveCaseController({
       },
       {
         key: 'contradictions',
-        label: 'Contradicciones',
+        label: 'No cuadra',
         shortcut: '3',
         group: 'expediente',
         icon: <GitCompareArrows className="h-[15px] w-[15px]" strokeWidth={1.65} />,
@@ -212,7 +212,7 @@ function ActiveCaseController({
       },
       {
         key: 'missing',
-        label: 'Faltantes',
+        label: 'Te falta',
         shortcut: '4',
         group: 'expediente',
         icon: <FileSearch className="h-[15px] w-[15px]" strokeWidth={1.65} />,
@@ -222,7 +222,7 @@ function ActiveCaseController({
       },
       {
         key: 'agents',
-        label: 'Agentes',
+        label: 'Análisis con IA',
         shortcut: '5',
         group: 'sintesis',
         icon: <Bot className="h-[15px] w-[15px]" strokeWidth={1.65} />,
@@ -231,7 +231,7 @@ function ActiveCaseController({
       },
       {
         key: 'review',
-        label: 'Revisión final',
+        label: 'Revisar y enviar',
         shortcut: '6',
         group: 'sintesis',
         icon: <ClipboardCheck className="h-[15px] w-[15px]" strokeWidth={1.65} />,

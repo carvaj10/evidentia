@@ -221,7 +221,7 @@ export function LoginView({ error, onRetry }: LoginViewProps) {
           Inicia sesión en Evidentia
         </h1>
         <p className="relative z-10 mt-2.5 max-w-[30ch] text-sm leading-[1.55] text-balance text-ink-secondary">
-          Expedientes cronológicos y verificación documental.
+          Sube tus pruebas de un problema (un contrato incumplido, un cobro injusto) y la IA te dice qué demuestran y cómo reclamar.
         </p>
 
         {displayError ? (
@@ -305,7 +305,7 @@ export function LoginView({ error, onRetry }: LoginViewProps) {
       </section>
 
       <footer className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-center text-xs text-ink-muted">
-        <span>Folios · Hechos · Informe</span>
+        <span className="text-center">Evidentia ordena y analiza tus pruebas con IA. No reemplaza la asesoría de un abogado.</span>
       </footer>
     </main>
   );
