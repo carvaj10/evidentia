@@ -1,49 +1,31 @@
-# Frontend · `apps/frontend`
+# Evidentia — Frontend
 
-| Responsable | Rama | Puerto |
-| ----------- | ---- | ------ |
-| **Persona 4** (Frontend) | `feature/frontend` | 3000 |
+Módulo frontend de **Evidentia** construido con React 18, TypeScript (`strict`), Vite y Tailwind CSS v4.
 
-Interfaz web en React + TypeScript + Vite + Tailwind. Solo habla con el backend (`VITE_API_URL`).
+## Requisitos
 
-## Carpetas
+- Node.js 18+ (recomendado 20+)
+- Backend de Evidentia accesible en `VITE_API_TARGET` (por defecto `http://127.0.0.1:5000`)
 
-| Carpeta | Contenido |
-| ------- | --------- |
-| `src/components/` | Componentes reutilizables (y los de shadcn/ui en `components/ui/`) |
-| `src/pages/` | Una página por ruta |
-| `src/layouts/` | Estructura común (barra lateral, cabecera) |
-| `src/hooks/` | Hooks propios (`useCase`, `useCaseEvents`…) |
-| `src/services/` | Cliente de la API REST y del WebSocket |
-| `src/stores/` | Estado global |
-| `src/types/` | Tipos TypeScript a partir de `packages/contracts/` |
-| `src/features/cases/` | Lista, creación y detalle de casos |
-| `src/features/evidences/` | Subida y visor de evidencias |
-| `src/features/timeline/` | Cronología de los hechos |
-| `src/features/agents/` | Panel de progreso y resultados de los agentes |
-| `src/features/negotiation/` | Propuestas del agente negociador |
-| `src/features/reports/` | Vista previa y descarga del informe |
-| `src/assets/` | Imágenes, iconos, fuentes |
-
-## Tareas
-
-- [ ] Inicializar shadcn/ui (`npx shadcn@latest init`) y el enrutado.
-- [ ] Layout general y navegación.
-- [ ] Tipos en `src/types/` según los contratos.
-- [ ] Mocks en `src/services/` mientras el backend no esté listo.
-- [ ] Lista y detalle de casos.
-- [ ] Subida de evidencias (arrastrar y soltar) con su estado.
-- [ ] Cronología.
-- [ ] Panel de agentes con progreso en vivo por WebSocket.
-- [ ] Vista de negociación.
-- [ ] Vista y descarga del informe.
-- [ ] Cambiar los mocks por la API real.
-- [ ] Preparar el guion de la demo.
-
-## Desarrollo local sin Docker
+## Desarrollo y build
 
 ```bash
-cd apps/frontend
 npm install
-npm run dev     # http://localhost:3000
+npm run typecheck
+npm run dev
+npm run build
 ```
+
+## Contrato de integración con backend
+
+- **Sesión y CSRF**: Todas las peticiones usan `credentials: 'include'` (cookie de sesión). Las mutaciones (`POST`, `PATCH`, `PUT`, `DELETE`) adjuntan automáticamente la cabecera `X-CSRF-TOKEN` leída desde cookie (`XSRF-TOKEN` / `csrf_token`) o `<meta name="csrf-token">`.
+- **Subida de evidencias**: `POST /api/cases/:id/evidences` envía `FormData` sin cabecera `Content-Type` manual para preservar el boundary multipart.
+- **Catálogo de errores**: `GET /api/error-catalog` (ES/EN) se carga y cachea automáticamente para resolver códigos de error del backend.
+- **Tiempo real**: Cliente SignalR (`@microsoft/signalr`) conectado a `/hubs/cases` (`JoinCase` / `LeaveCase`) escuchando `EvidenceUpdated`, `AgentStatusUpdated`, `AnalysisUpdated` y `AnalysisStale`.
+- **Contratos `snake_case`**: Definidos en `src/types/api.ts`.
+
+## Sistema de diseño
+
+- Tokens semánticos en `src/styles/tokens.css` (`@theme` de Tailwind v4). Cero valores hexadecimales sueltos en componentes.
+- Familia cromática fría (azul marino, azul profundo, morado sobrio, verde azulado) reservada para estado y foco.
+- Fuente única (`Inter`), cifras tabulares (`tabular-nums`), transiciones `< 300ms` con soporte para `prefers-reduced-motion`.
